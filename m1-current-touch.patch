@@ -158,7 +158,7 @@ index 0000000000000000000000000000000000000000..a45d3b11df05ecea1e15fdfac540fc46
 +    return 0;
 +}
 diff --git a/nxnative/dm/android/front_android.c b/nxnative/dm/android/front_android.c
-index 8edfc8c420aaa3b223696356c25be4272a99e854..0635ddd84e4f0ea906dfe3ec5b6362a83f5637a3 100644
+index 8edfc8c420aaa3b223696356c25be4272a99e854..e368d1e89475e2dac069a8d785f335450f2c2197 100644
 --- a/nxnative/dm/android/front_android.c
 +++ b/nxnative/dm/android/front_android.c
 @@ -11,6 +11,7 @@
@@ -212,7 +212,7 @@ index 8edfc8c420aaa3b223696356c25be4272a99e854..0635ddd84e4f0ea906dfe3ec5b6362a8
      dm_input_set(0, 0, 0, 0, 0); dm_touch_set(NULL, 0); atomic_store(&g_touch_btn, 0);   // nothing stays pressed in the game
      for (int i = 0; i < 16; i++) atomic_store(&g_press_t[i], 0);
      for (int s = 0; s < 2; s++) { atomic_store(&g_stick_t[s], 0); for (int a = 0; a < 2; a++) atomic_store(&g_knob[s][a], 0); }
-@@ -1026,26 +1049,252 @@ int front_text_input(const char *title, const char *sub, const char *guide, cons
+@@ -1026,26 +1049,255 @@ int front_text_input(const char *title, const char *sub, const char *guide, cons
  }
  
  __attribute__((weak)) void dm_picture_rect(float r[4]);   // gfx_vk_present.c
@@ -424,7 +424,10 @@ index 8edfc8c420aaa3b223696356c25be4272a99e854..0635ddd84e4f0ea906dfe3ec5b6362a8
 +                lx = (int32_t)(DM_STICK_MAX * dx / fmaxf(1, len));
 +                ly = (int32_t)(DM_STICK_MAX * dy / fmaxf(1, len));
 +                int gx,gy;
-+                if (shortcut_mode==DM_SHORTCUT_STORY && screen_game_point(tap.x,tap.y,W,H,pic,&gx,&gy)) {
++                // Adventure tutorials can hide the side shortcuts while the
++                // native movement routine still owns the gesture.
++                if (shortcut_mode!=DM_SHORTCUT_BATTLE &&
++                    screen_game_point(tap.x,tap.y,W,H,pic,&gx,&gy)) {
 +                    story_move=fabsf(px-tap.x)>=H*.18f && fabsf(dx)>=fabsf(dy)
 +                        ? DM_STORY_MOVE_RUN : DM_STORY_MOVE_WALK;
 +                    if (dm_story_cloud_move_uses_right()) {
@@ -467,7 +470,7 @@ index 8edfc8c420aaa3b223696356c25be4272a99e854..0635ddd84e4f0ea906dfe3ec5b6362a8
          int c = g_ptr_ctl[id] - 1;
          if (lifted) {
              if (c >= 0 && OV_CTLS[c].kind == OV_MENU) {   // a tap opens the menu; a drag leaves the button where it is
-@@ -1056,7 +1305,7 @@ static void touch_event(AInputEvent *e) {
+@@ -1056,7 +1308,7 @@ static void touch_event(AInputEvent *e) {
              }
              g_ptr_ctl[id] = 0; continue;
          }
@@ -476,7 +479,7 @@ index 8edfc8c420aaa3b223696356c25be4272a99e854..0635ddd84e4f0ea906dfe3ec5b6362a8
          const ov_ctl *k = &OV_CTLS[c];
          if (k->kind == OV_MENU) { if (id == g_drag.id) menu_drag(k, x, y, W, H); continue; }
          float b[4]; ov_box(k, W, H, b);
-@@ -1073,6 +1322,7 @@ static void touch_event(AInputEvent *e) {
+@@ -1073,6 +1325,7 @@ static void touch_event(AInputEvent *e) {
              if (k->kind == OV_STICK_L) { lx = sx; ly = sy; } else { rx = sx; ry = sy; }
          }
      }
@@ -484,7 +487,7 @@ index 8edfc8c420aaa3b223696356c25be4272a99e854..0635ddd84e4f0ea906dfe3ec5b6362a8
      uint64_t previous = atomic_exchange(&g_touch_btn, btn);
      uint64_t down = btn & ~previous, up = previous & ~btn; int64_t now = mono_ns();
      for (int b = 0; b < 16; b++) { if (down >> b & 1) atomic_store(&g_press_t[b], now); else if (up >> b & 1) atomic_store(&g_press_t[b], 0); }
-@@ -1404,6 +1654,7 @@ __attribute__((visibility("default"))) void ANativeActivity_onCreate(ANativeActi
+@@ -1404,6 +1657,7 @@ __attribute__((visibility("default"))) void ANativeActivity_onCreate(ANativeActi
      snprintf(p, sizeof p, "%s/temp", act->internalDataPath); mkdir(p, 0700); setenv("DM_TEMP", p, 0);
      snprintf(p, sizeof p, "%s/shaders.dmsv", g_root); setenv("DM_VK_SHADERS", p, 0);
      snprintf(p, sizeof p, "%s/env.txt", g_root); env_file(p);
@@ -3189,7 +3192,7 @@ index 00ed91e46a08720868dcd2a4a6e2d5bf55536a4a..ee3b92006bd9a22a91830c60fcb89e52
      if (e) {
          char spec[512]; strlcpy(spec, e, sizeof spec);
 diff --git a/tests/test_overlay_visibility.py b/tests/test_overlay_visibility.py
-index 5c64c6c53f5a799ed82d69d33cbaf554feb53630..59c885e42ec2172f79e9a9148158286504e5a07d 100644
+index 5c64c6c53f5a799ed82d69d33cbaf554feb53630..29d0abc5aa3553b35ae1a2894a4e8e1a8ffe8e47 100644
 --- a/tests/test_overlay_visibility.py
 +++ b/tests/test_overlay_visibility.py
 @@ -23,10 +23,14 @@ class OverlayVisibility(unittest.TestCase):
@@ -3290,7 +3293,7 @@ index 5c64c6c53f5a799ed82d69d33cbaf554feb53630..59c885e42ec2172f79e9a91481582865
  static void controls(int shown);
  static void input_handoff(int test) {
      width = layout ? 2400 : 1920; height = 1080;
-@@ -342,8 +381,352 @@ static void no_menu_button(void) {
+@@ -342,8 +381,361 @@ static void no_menu_button(void) {
      assert(!dm_overlay_hidden(layout, menu) && !dm_overlay_off(layout, menu));
      atomic_store(&g_set_overlay, 0); controls(0);   // the default again: the menu button answers
  }
@@ -3546,6 +3549,15 @@ index 5c64c6c53f5a799ed82d69d33cbaf554feb53630..59c885e42ec2172f79e9a91481582865
 +    assert(handle_event(&e)==1 && story_move_mode==DM_STORY_MOVE_DEFAULT &&
 +           !touch_sticks[0] && !touch_sticks[2] && !touch_buttons);
 +
++    shortcut_mode=DM_SHORTCUT_DEFAULT;
++    cloud_move_uses_right=0;
++    e.action=AMOTION_EVENT_ACTION_DOWN; e.x=1500;
++    assert(handle_event(&e)==1);
++    e.action=AMOTION_EVENT_ACTION_MOVE; e.x=1800;
++    assert(handle_event(&e)==1 && story_move_mode==DM_STORY_MOVE_RUN && touch_sticks[0]>0 && !touch_buttons);
++    e.action=AMOTION_EVENT_ACTION_UP;
++    assert(handle_event(&e)==1 && story_move_mode==DM_STORY_MOVE_DEFAULT);
++
 +    shortcut_mode=DM_SHORTCUT_BATTLE;
 +    e.action=AMOTION_EVENT_ACTION_DOWN; e.x=1500; e.y=700;
 +    assert(handle_event(&e)==1);
@@ -3643,7 +3655,7 @@ index 5c64c6c53f5a799ed82d69d33cbaf554feb53630..59c885e42ec2172f79e9a91481582865
      if (test == 10) { players(); return 0; }
      if (test == 9) { for (layout = 0; layout < 2; layout++) no_menu_button(); return 0; }
      if (test == 8) { for (layout = 0; layout < 2; layout++) hidden_controls(); return 0; }
-@@ -387,6 +770,21 @@ int main(int argc, char **argv) {
+@@ -387,6 +779,21 @@ int main(int argc, char **argv) {
          if result.returncode:
              raise AssertionError(result.stdout + result.stderr)
  
@@ -3665,7 +3677,7 @@ index 5c64c6c53f5a799ed82d69d33cbaf554feb53630..59c885e42ec2172f79e9a91481582865
      def run_case(self, case):
          result = subprocess.run([str(self.exe), str(case)], capture_output=True, text=True, timeout=10)
          self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-@@ -418,6 +816,27 @@ int main(int argc, char **argv) {
+@@ -418,6 +825,27 @@ int main(int argc, char **argv) {
      def test_idle_controller_motion_leaves_touch_controls_usable(self):
          self.run_case(7)
  
