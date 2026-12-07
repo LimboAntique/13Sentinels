@@ -1,0 +1,938 @@
+diff --git a/nxnative/dm/android/front_android.c b/nxnative/dm/android/front_android.c
+index 8edfc8c..284f491 100644
+--- a/nxnative/dm/android/front_android.c
++++ b/nxnative/dm/android/front_android.c
+@@ -11,6 +11,7 @@
+ #include "dm_input.h"
+ #include "pad_slots.h"
+ #include "overlay_layout.h"
++#include "screen_tap.h"
+ #include "pixel_font.h"
+ #include "saves_android.h"
+ #include <math.h>
+@@ -150,7 +151,28 @@ static void on_pause(ANativeActivity *a) { (void)a; go_background(); dm_perf_gpu
+ // Back in front, the game is out of focus until the window has the input focus again (Android sends it after onResume): without this it stayed OutOfFocus for good,
+ // and Blasphemous 2's Unity, which asks for focus notifications, kept its title paused and ignored every press after a trip to another app. A window losing focus while in
+ // front (a system dialog, the notification shade) is OutOfFocus as on the Switch's HOME overlay
+-static void on_window_focus(ANativeActivity *a, int focused) { (void)a; if (atomic_load(&g_running) && !atomic_load(&g_bg)) dm_focus_set(focused ? 1 : 2); }
++static void hide_game_bars(ANativeActivity *a) {
++    if (!getenv("DM_ATTACK_TUTORIAL_TAP")) return;
++    JNIEnv *e = a->env;
++    if ((*e)->PushLocalFrame(e, 8) < 0) { (*e)->ExceptionClear(e); return; }
++    jclass cls = (*e)->GetObjectClass(e, a->clazz);
++    jmethodID get = (*e)->GetMethodID(e, cls, "getWindow", "()Landroid/view/Window;");
++    jobject window = get ? (*e)->CallObjectMethod(e, a->clazz, get) : NULL;
++    if (window) {
++        cls = (*e)->GetObjectClass(e, window);
++        get = (*e)->GetMethodID(e, cls, "getDecorView", "()Landroid/view/View;");
++        jobject view = get ? (*e)->CallObjectMethod(e, window, get) : NULL;
++        if (view) {
++            cls = (*e)->GetObjectClass(e, view);
++            jmethodID set = (*e)->GetMethodID(e, cls, "setSystemUiVisibility", "(I)V");
++            // Stable fullscreen layout, hide both bars, allow an edge swipe to reveal them.
++            if (set) (*e)->CallVoidMethod(e, view, set, 0x1706);
++        }
++    }
++    if ((*e)->ExceptionCheck(e)) (*e)->ExceptionClear(e);
++    (*e)->PopLocalFrame(e, NULL);
++}
++static void on_window_focus(ANativeActivity *a, int focused) { if (focused) hide_game_bars(a); if (atomic_load(&g_running) && !atomic_load(&g_bg)) dm_focus_set(focused ? 1 : 2); }
+ // A save manager's request, or a RomFS the app cannot read (romfs_readable), asked the app to end (ANativeActivity_onCreate): Activity.finish() when it is resumed, through JNI on the main thread.
+ // ANativeActivity_finish, from onCreate or from here, left the activity on the screen (Y700, Android 16), and porter's am start -W waited out its timeout
+ static int g_quit;
+@@ -1026,6 +1048,14 @@ int front_text_input(const char *title, const char *sub, const char *guide, cons
+ }
+ 
+ __attribute__((weak)) void dm_picture_rect(float r[4]);   // gfx_vk_present.c
++static _Atomic int tutorial_touch, screen_test_a;
++static _Atomic uint64_t screen_tap_mailbox;
++uint64_t dm_take_screen_tap(void) { return atomic_exchange(&screen_tap_mailbox, 0); }
++void dm_screen_button(uint64_t bit) {
++    extern void dm_touch_button(uint64_t bit);
++    if (!atomic_load(&g_bg) && dm_menu_state() < 0) dm_touch_button(bit);
++}
++
+ static void touch_event(AInputEvent *e) {
+     ANativeWindow *w = phone_window(); float W = w ? (float)ANativeWindow_getWidth(w) : 1, H = w ? (float)ANativeWindow_getHeight(w) : 1;
+     if (atomic_load(&g_tx_on)) { tx_touch(e, W, H); return; }   // the text entry's keys
+@@ -1042,6 +1072,43 @@ static void touch_event(AInputEvent *e) {
+     uint64_t btn = 0; int32_t lx = 0, ly = 0, rx = 0, ry = 0; float kn[2][2] = {{0, 0}, {0, 0}}; int open = 0, held[2] = {0, 0};
+     dm_touch t[16]; int n = 0;
+     float pic[4] = {0, 0, 1, 1}; if (dm_picture_rect) dm_picture_rect(pic); if (pic[2] <= 0 || pic[3] <= 0) pic[2] = pic[3] = 1;   // gfx_vk_present.c: the picture inside the window
++    int suppress_primary_touch = 0;
++    if (atomic_load(&tutorial_touch) && pc) {
++        static screen_tap tap;
++        int id = AMotionEvent_getPointerId(e, 0) & 31;
++        int cancel = pc != 1 || act == AMOTION_EVENT_ACTION_CANCEL || g_ptr_ctl[id] != 0;
++        static int dragging;
++        static uint32_t touch_button;
++        float px = AMotionEvent_getX(e, 0), py = AMotionEvent_getY(e, 0);
++        int64_t now = mono_ns();
++        if (act == AMOTION_EVENT_ACTION_DOWN) {
++            touch_button = cancel ? 0 : screen_button_at(px, py, W, H, atomic_load(&screen_test_a));
++            dragging = !cancel && !touch_button;
++        }
++        suppress_primary_touch = touch_button != 0;
++        if (cancel || act == AMOTION_EVENT_ACTION_UP) dragging = 0;
++        if (dragging && act == AMOTION_EVENT_ACTION_MOVE) {
++            float dx = (AMotionEvent_getX(e, 0) - tap.x) / (H * 0.095f);
++            float dy = (tap.y - AMotionEvent_getY(e, 0)) / (H * 0.095f);
++            float len = sqrtf(dx*dx + dy*dy);
++            if (len > 0.18f) {
++                lx = (int32_t)(DM_STICK_MAX * dx / fmaxf(1, len));
++                ly = (int32_t)(DM_STICK_MAX * dy / fmaxf(1, len));
++            }
++        }
++        if (screen_tap_update(&tap, act == AMOTION_EVENT_ACTION_DOWN, act == AMOTION_EVENT_ACTION_UP,
++                              cancel, now, AMotionEvent_getX(e, 0), AMotionEvent_getY(e, 0), H * 0.015f)) {
++            int gx, gy;
++            if (touch_button) {
++                if (screen_button_at(px, py, W, H, atomic_load(&screen_test_a)) == touch_button) {
++                    atomic_store(&screen_tap_mailbox, ((uint64_t)(now / 1000000) << 32) | touch_button);
++                }
++            } else if (screen_game_point(px, py, W, H, pic, &gx, &gy)) {
++                atomic_store(&screen_tap_mailbox, ((uint64_t)(now / 1000000) << 32) |
++                             ((uint32_t)gx << 16) | (uint32_t)gy);
++            }
++        }
++    }
+     for (size_t i = 0; i < pc; i++) {
+         int id = AMotionEvent_getPointerId(e, i) & 31;
+         int lifted = act == AMOTION_EVENT_ACTION_UP || act == AMOTION_EVENT_ACTION_CANCEL || (act == AMOTION_EVENT_ACTION_POINTER_UP && (int)i == ai);
+@@ -1056,7 +1123,7 @@ static void touch_event(AInputEvent *e) {
+             }
+             g_ptr_ctl[id] = 0; continue;
+         }
+-        if (c < 0) { if (n < 16) { t[n].id = (uint32_t)id & 15; t[n].x = (x / W - pic[0]) / pic[2]; t[n].y = (y / H - pic[1]) / pic[3]; n++; } continue; }   // relative to the game's picture
++        if (c < 0) { if (suppress_primary_touch && i == 0) continue; if (n < 16) { t[n].id = (uint32_t)id & 15; t[n].x = (x / W - pic[0]) / pic[2]; t[n].y = (y / H - pic[1]) / pic[3]; n++; } continue; }   // relative to the game's picture
+         const ov_ctl *k = &OV_CTLS[c];
+         if (k->kind == OV_MENU) { if (id == g_drag.id) menu_drag(k, x, y, W, H); continue; }
+         float b[4]; ov_box(k, W, H, b);
+@@ -1404,6 +1471,8 @@ __attribute__((visibility("default"))) void ANativeActivity_onCreate(ANativeActi
+     snprintf(p, sizeof p, "%s/temp", act->internalDataPath); mkdir(p, 0700); setenv("DM_TEMP", p, 0);
+     snprintf(p, sizeof p, "%s/shaders.dmsv", g_root); setenv("DM_VK_SHADERS", p, 0);
+     snprintf(p, sizeof p, "%s/env.txt", g_root); env_file(p);
++    atomic_store(&tutorial_touch, getenv("DM_ATTACK_TUTORIAL_TAP") != NULL);
++    atomic_store(&screen_test_a, getenv("DM_TOUCH_TEST_A") != NULL);
+     { const char *e = getenv("DM_MENU_BUTTON"); if (e && *e && !atoi(e)) { atomic_store(&g_menu_btn, 0); LOG("[overlay] DM_MENU_BUTTON=0: no menu button (Back opens the menu)"); } }
+ #ifdef DM_RELEASE
+     unsetenv("DM_CTL");   // a release build takes no remote key presses (the control file is a development tool)
+diff --git a/nxnative/dm/android/gfx_vk_present.c b/nxnative/dm/android/gfx_vk_present.c
+index 3abaf44..0550a4e 100644
+--- a/nxnative/dm/android/gfx_vk_present.c
++++ b/nxnative/dm/android/gfx_vk_present.c
+@@ -1,3 +1,4 @@
++#include "screen_tap.h"
+ // Android port, Vulkan backend: presentation (see gfx_vk.h).
+ // With a window (the app's ANativeWindow, dm_front_window): the game's swap chain texture is scaled into a Vulkan swapchain image (aspect kept, black borders) and
+ // presented with FIFO (vsync) pacing. Headless (dmhost from adb shell): frames are counted, and DM_VK_SHOT=n1,n2,... writes those presented frames as PPM files to
+@@ -572,10 +573,50 @@ static float ov_fps_cell(void) {   // a character cell's width in texels: the wi
+     if (!adv) for (const char *c = OV_FPS_CHARS; *c; c++) { char one[2] = {*c, 0}; int a = pf_width(dm_overlay_font(), one); if (a > adv) adv = a; }
+     return (float)adv * g_ov.gs + 2;
+ }
++static _Atomic int new_game_dialog;
++enum { NEW_TEXT_WIDTH = 136, NEW_BUTTON_TEXT = 38, NEW_ATLAS_WIDTH = NEW_TEXT_WIDTH + 2 * NEW_BUTTON_TEXT };
+ static void ov_fps_glyphs(void) {   // the characters into the rows under the panel
+     ov_canvas cv = {g_ov.px, g_ov.w, 0, g_ov.h + g_ov.sh + g_ov.ph, g_ov.w, g_ov.gh};
+     int n = (int)strlen(OV_FPS_CHARS);   // white, then the same characters in red (a temperature too hot: ov_fps) after them
+     for (int i = 0; i < 2 * n; i++) { char one[2] = {OV_FPS_CHARS[i % n], 0}; cv_text(&cv, i * ov_fps_cell() + 1 + g_ov.gs * 0.5f, g_ov.gh / 2.0f, one, (int)g_ov.gs, i < n ? C_WHITE : C_HOT); }
++    if (g_ov.w >= NEW_ATLAS_WIDTH + 24 + 2*n*ov_fps_cell()) {
++        const char *labels[] = {"确定开始新游戏吗？", "返回", "开始"};
++        const int widths[] = {NEW_TEXT_WIDTH, NEW_BUTTON_TEXT, NEW_BUTTON_TEXT};
++        int x = g_ov.w - 24 - NEW_ATLAS_WIDTH;
++        for (int i = 0; i < 3; i++) {
++            cv_text(&cv, x + (widths[i] - cv_text_w(labels[i],1)) / 2, 10, labels[i], 1, C_WHITE);
++            x += widths[i];
++        }
++    }
++    // The spare end of the glyph strip holds the game's back button.
++    if (g_ov.w < 22 + 2*n*ov_fps_cell()) return;
++    const uint8_t rim[] = {139, 211, 218, 225}, fill[] = {27, 42, 51, 222};
++    int left = g_ov.w - 21;
++    cv_rrect(&cv, left, 0, left + 20, 20, 4, rim);
++    cv_rrect(&cv, left + 1, 1, left + 19, 19, 3, fill);
++    for (int y = 5; y <= 14; y++) {
++        int x = left + 5 + abs(9-y);
++        cv_rrect(&cv, x, y, x + 2, y + 2, 0, C_WHITE);
++    }
++    cv_rrect(&cv, left + 6, 9, left + 15, 11, 0, C_WHITE);
++}
++static void ov_new_game_dialog(VkCommandBuffer cb, float dx, float dy, float dw, float dh) {
++    float sx=dw/1920, sy=dh/1080;
++    float bx=g_ov.sp[SP_BLACK][0], by=g_ov.sp[SP_BLACK][1];
++    ov_rect(cb,0,0,g_sext.width,g_sext.height,bx-1,by-1,bx+1,by+1,.57f);
++    ov_rect(cb,dx+545*sx,dy+395*sy,dx+1375*sx,dy+705*sy,bx-1,by-1,bx+1,by+1,.93f);
++    float wx=g_ov.sp[SP_WHITE][0], wy=g_ov.sp[SP_WHITE][1];
++    ov_rect(cb,dx+545*sx,dy+395*sy,dx+1375*sx,dy+400*sy,wx-1,wy-1,wx+1,wy+1,.85f);
++    float gy=g_ov.h+g_ov.sh+g_ov.ph, u=g_ov.w-24-NEW_ATLAS_WIDTH;
++    ov_rect(cb,dx+690*sx,dy+451*sy,dx+1230*sx,dy+530*sy,u,gy,u+NEW_TEXT_WIDTH,gy+20,1);
++    int left[]={SCREEN_NEW_BACK_LEFT,SCREEN_NEW_START_LEFT};
++    int right[]={SCREEN_NEW_BACK_RIGHT,SCREEN_NEW_START_RIGHT};
++    for (int i=0;i<2;i++) {
++        ov_rect(cb,dx+left[i]*sx,dy+SCREEN_NEW_TOP*sy,dx+right[i]*sx,dy+SCREEN_NEW_BOTTOM*sy,
++                wx-1,wy-1,wx+1,wy+1,i?.27f:.14f);
++        float cx=dx+(left[i]+right[i])*.5f*sx, label=u+NEW_TEXT_WIDTH+i*NEW_BUTTON_TEXT;
++        ov_rect(cb,cx-66*sx,dy+583*sy,cx+66*sx,dy+647*sy,label,gy,label+NEW_BUTTON_TEXT,gy+20,1);
++    }
+ }
+ __attribute__((weak)) void dm_android_temps(int *soc, int *bat) { (void)soc; (void)bat; }   // (front_android.c; absent in other builds)
+ static void ov_fps(VkCommandBuffer cb, int64_t now) {   // one value a row: FPS, then the chip's and the battery's temperature where the device gives them
+@@ -771,7 +812,7 @@ static int overlay_ready(VkCommandBuffer cb, uint32_t k, int menu) {   // k: thi
+         if (g_ov.view) { vkDestroyImageView(V.dev, g_ov.view, NULL); vkDestroyImage(V.dev, g_ov.img, NULL); vkFreeMemory(V.dev, g_ov.mem, NULL); vkDestroyBuffer(V.dev, g_ov.up, NULL); vkFreeMemory(V.dev, g_ov.upm, NULL); }
+         g_ov.lay = lay; uint32_t sh = ov_layout_sprites(w, h); float mr[4]; ov_menu_rect((float)g_sext.width, (float)g_sext.height, mr);
+         g_ov.pw = (uint32_t)(mr[2] / 2) + 1; g_ov.ph = (uint32_t)(mr[3] / 2) + 1; if (g_ov.pw > w) g_ov.pw = w;
+-        g_ov.gs = (uint32_t)fmaxf(2, roundf(h * 0.022f / PF_CAP)); g_ov.gh = PF_CAP * g_ov.gs + 4;   // the counter's characters: 2.2% of the window's height
++        g_ov.gs = (uint32_t)fmaxf(2, roundf(h * 0.022f / PF_CAP)); g_ov.gh = (uint32_t)fmaxf(20, PF_CAP * g_ov.gs + 4);   // the counter's characters: 2.2% of the window's height
+         uint32_t th = h + sh + g_ov.ph + g_ov.gh;
+         VkImageCreateInfo ic = {VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, NULL, 0, VK_IMAGE_TYPE_2D, VK_FORMAT_R8G8B8A8_UNORM, {w, th, 1}, 1, 1, VK_SAMPLE_COUNT_1_BIT, VK_IMAGE_TILING_OPTIMAL,
+             VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, VK_SHARING_MODE_EXCLUSIVE, 0, NULL, VK_IMAGE_LAYOUT_UNDEFINED};
+@@ -883,7 +924,7 @@ static void present_window(vkimg_t *im, const int crop[4], double period, uint64
+     VkImageLayout lay = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+     int external = dm_external_active();
+     int ovm = external ? 0 : dm_overlay_visible(), menu = external ? -1 : dm_menu_state(), fps = dm_overlay_fps();
+-    if ((ovm || menu >= 0 || fps) && overlay_ready(cb, k, menu) && (V.has_dynrender || ov_fb(idx))) {   // without dynamic rendering, only with the image's framebuffer
++    if ((ovm || menu >= 0 || fps || (!external && getenv("DM_ATTACK_TUTORIAL_TAP"))) && overlay_ready(cb, k, menu) && (V.has_dynrender || ov_fb(idx))) {   // without dynamic rendering, only with the image's framebuffer
+         barrier(cb, tgt, lay, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL); lay = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+         VkRenderingAttachmentInfo ca = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO, NULL, tview, lay, 0, NULL, VK_IMAGE_LAYOUT_UNDEFINED, VK_ATTACHMENT_LOAD_OP_LOAD, VK_ATTACHMENT_STORE_OP_STORE};
+         VkRenderingInfo ri = {VK_STRUCTURE_TYPE_RENDERING_INFO, NULL, 0, {{0, 0}, g_sext}, 1, 0, 1, &ca, NULL, NULL};
+@@ -896,6 +937,22 @@ static void present_window(vkimg_t *im, const int crop[4], double period, uint64
+         VkViewport vp = {0, 0, (float)g_sext.width, (float)g_sext.height, 0, 1}; VkRect2D sc = {{0, 0}, g_sext};
+         vkCmdSetViewport(cb, 0, 1, &vp); vkCmdSetScissor(cb, 0, 1, &sc);
+         ov_render(cb, ovm, menu, fps);
++        if (menu < 0 && !external && getenv("DM_ATTACK_TUTORIAL_TAP")) {
++            vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, g_ov.layout, 0, 1, &g_ov.set, 0, NULL);
++            float rect[4], gy = g_ov.h + g_ov.sh + g_ov.ph;
++            screen_back_rect(g_sext.width, g_sext.height, rect);
++            ov_rect(cb, rect[0], rect[1], rect[2], rect[3], g_ov.w-21, gy, g_ov.w-1, gy+20, 1);
++            if (atomic_load(&new_game_dialog)) ov_new_game_dialog(cb, dx, dy, dw, dh);
++            else if (getenv("DM_TOUCH_TEST_A")) {
++                screen_test_a_rect(g_sext.width,g_sext.height,rect);
++                float bx=g_ov.sp[SP_BLACK][0], by=g_ov.sp[SP_BLACK][1];
++                ov_rect(cb,rect[0],rect[1],rect[2],rect[3],bx-1,by-1,bx+1,by+1,.76f);
++                float cx=(rect[0]+rect[2])*.5f, cy=(rect[1]+rect[3])*.5f;
++                float size=(rect[3]-rect[1])*.29f, cell=ov_fps_cell();
++                float a=strcspn(OV_FPS_CHARS,"A")*cell;
++                ov_rect(cb,cx-size,cy-size,cx+size,cy+size,a,gy,a+cell,gy+g_ov.gh,1);
++            }
++        }
+         if (V.has_dynrender) vkCmdEndRendering(cb); else vkCmdEndRenderPass(cb);
+     }
+     if (turned) {
+@@ -937,6 +994,254 @@ static void present_window(vkimg_t *im, const int crop[4], double period, uint64
+         if ((c.currentTransform & (VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR | VK_SURFACE_TRANSFORM_ROTATE_270_BIT_KHR)) != (VkSurfaceTransformFlagsKHR)g_pre) swap_destroy();
+     }
+ }
++#include "attack_prompt_signature.h"
++#include "start_menu_signature.h"
++#include "battle_touch_signatures.h"
++extern uint64_t dm_take_screen_tap(void);
++extern void dm_screen_button(uint64_t bit);
++static screen_menu_pending menu_pending;
++
++// Route one tap against the frame being presented. A pending menu change may
++// confirm only after its original scene and expected focus are visible again.
++static void route_screen_tap(vkimg_t *im, const int *crop, uint64_t event) {
++    static uint64_t last_action;
++    uint64_t now = mono_ns();
++    int retry = !event && menu_pending.scene;
++    if (event) menu_pending.scene = SCREEN_MENU_NONE;
++    if (dm_menu_state() >= 0) { atomic_store(&new_game_dialog,0); menu_pending.scene = SCREEN_MENU_NONE; return; }
++    if (event && (uint32_t)(now / 1000000) - (uint32_t)(event >> 32) >= 350) return;
++    if (event && (uint32_t)event == SCREEN_TAP_TEST_A) {
++        if (!atomic_load(&new_game_dialog)) {
++            dm_screen_button(DM_BTN_A);
++            last_action = now;
++            VKLOG("screen test A key %u", (unsigned)DM_BTN_A);
++        }
++        return;
++    }
++    if (event && (uint32_t)event == SCREEN_TAP_BACK) {
++        if (atomic_exchange(&new_game_dialog,0)) return;
++        dm_screen_button(DM_BTN_B);
++        VKLOG("screen tap back key %u", (unsigned)DM_BTN_B);
++        return;
++    }
++    if (now - last_action < 120000000 || (retry && now >= menu_pending.expires)) {
++        menu_pending.scene = SCREEN_MENU_NONE;
++        return;
++    }
++    if (im->fmt != VK_FORMAT_R8G8B8A8_UNORM && im->fmt != VK_FORMAT_R8G8B8A8_SRGB &&
++        im->fmt != VK_FORMAT_B8G8R8A8_UNORM && im->fmt != VK_FORMAT_B8G8R8A8_SRGB) return;
++    int x0 = crop ? crop[0] : 0, y0 = crop ? crop[1] : 0;
++    int w = crop && crop[2] ? crop[2] : (int)im->w, h = crop && crop[3] ? crop[3] : (int)im->h;
++    if (w < 640 || h < 360 || w * 9 != h * 16 || x0 < 0 || y0 < 0 ||
++        x0 + w > (int)im->w || y0 + h > (int)im->h) return;
++    enum { N = sizeof attack_strokes / sizeof attack_strokes[0], SIDE = 5, BYTES = SIDE * SIDE * 4 };
++    enum { MENU_POINTS = sizeof start_strokes / sizeof start_strokes[0], ROW_POINTS = 15,
++           STARTUP_POINTS = sizeof startup_strokes / sizeof startup_strokes[0] * 16,
++           BAR_START = 2*N + 2*MENU_POINTS + ROW_POINTS,
++           STARTUP_START = BAR_START + 8, COMBAT_START = STARTUP_START + 2*STARTUP_POINTS,
++           COMBAT_POINTS = sizeof combat_strokes / sizeof combat_strokes[0],
++           COMBAT_ROWS = COMBAT_START + 2*COMBAT_POINTS, COUNT = COMBAT_ROWS + 12 };
++    int sub_x=710*w/1920, sub_y=765*h/1080;
++    int sub_w=1210*w/1920-sub_x, sub_h=1003*h/1080-sub_y;
++    size_t sub_offset=COUNT*BYTES;
++    VkBufferImageCopy regions[COUNT+1];
++    VkBuffer buffer; VkDeviceSize offset;
++    void mtl_sub_begin(void); uint64_t mtl_sub_commit(void); int mtl_wait(uint64_t, uint64_t);
++    mtl_sub_begin();
++    uint8_t *pixels = vk_scratch(sub_offset+(size_t)sub_w*sub_h*4, 16, &buffer, &offset);
++    if (!pixels) { mtl_sub_commit(); return; }
++    int flipped = vk_window_bottom_up();
++    for (int i = 0; i < COUNT; i++) {
++        int px, py;
++        if (i < 2*N) {
++            px = attack_strokes[i/2].x + (i%2 ? attack_strokes[i/2].dx : 0);
++            py = attack_strokes[i/2].y;
++        } else if (i < 2*N+2*MENU_POINTS) {
++            int j = (i-2*N)/2;
++            px = start_strokes[j].x + (i%2 ? start_strokes[j].dx : 0);
++            py = start_strokes[j].y;
++        } else if (i >= COMBAT_ROWS) {
++            static const int sample_x[] = {120,180,435};
++            int j=i-COMBAT_ROWS;
++            px=sample_x[j%3]; py=398+60*(j/3);
++        } else if (i >= COMBAT_START) {
++            int j=(i-COMBAT_START)/2;
++            px=combat_strokes[j].x; py=combat_strokes[j].y + 5*((i-COMBAT_START)%2);
++        } else if (i >= STARTUP_START) {
++            int j = (i-STARTUP_START)/2;
++            px = startup_strokes[j/16][j%16].x + ((i-STARTUP_START)%2 ? startup_strokes[j/16][j%16].dx : 0);
++            py = startup_strokes[j/16][j%16].y;
++        } else if (i >= BAR_START) {
++            static const int bar_x[] = {220,450,700,1200};
++            px = bar_x[(i-BAR_START)%4];
++            py = i < BAR_START+4 ? 858 : 921;
++        } else {
++            int j = i-2*N-2*MENU_POINTS;
++            const int row_x[] = {70,300,650};
++            px = row_x[j%3]; py = 424+157*(j/3);
++        }
++        int x = px*w/1920, y = py*h/1080;
++        regions[i] = (VkBufferImageCopy){offset+i*BYTES,0,0,{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},
++            {x0+x-2,y0+(flipped ? h-1-y : y)-2,0},{SIDE,SIDE,1}};
++    }
++    regions[COUNT]=(VkBufferImageCopy){offset+sub_offset,0,0,{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},
++        {x0+sub_x, y0+(flipped?h-sub_y-sub_h:sub_y),0},{sub_w,sub_h,1}};
++    VkCommandBuffer cb = vk_cmd(); vk_img_barrier_all(cb);
++    vkCmdCopyImageToBuffer(cb, im->img, VK_IMAGE_LAYOUT_GENERAL, buffer, COUNT+1, regions);
++    if (!mtl_wait(mtl_sub_commit(), ~0ull)) return;
++    int best = 0;
++    for (int j = 0; j < SIDE*SIDE; j++) {
++        int hits[2] = {0,0};
++        for (int i = 0; i < N; i++) {
++            const uint8_t *a = pixels + 2*i*BYTES + 4*j, *b = a + BYTES;
++            if ((int)a[1] - b[1] > 65 && a[1] > 105) hits[2*i/N]++;
++        }
++        int score = hits[0] < hits[1] ? hits[0] : hits[1];
++        if (score > best) best = score;
++    }
++    int votes[4] = {0}, startup[6] = {0};
++    for (int shift=0; shift<SIDE*SIDE; shift++) {
++        int hits[4] = {0}, start_hits[6] = {0};
++        for (int j=0; j<MENU_POINTS; j++) {
++            const uint8_t *a=pixels+(2*N+2*j)*BYTES+shift*4;
++            int bright=a[1], neighbour=a[BYTES+1], group=j/16;
++            if (group==0 ? bright<82 && neighbour-bright>65 :
++                bright>175 && bright-neighbour>65) hits[group]++;
++        }
++        for (int j=0;j<STARTUP_POINTS;j++) {
++            const uint8_t *a=pixels+(STARTUP_START+2*j)*BYTES+shift*4;
++            if (a[1]>154 && (int)a[1]-a[BYTES+1]>60) start_hits[j/16]++;
++        }
++        for (int g=0;g<4;g++) if (hits[g]>votes[g]) votes[g]=hits[g];
++        for (int g=0;g<6;g++) if (start_hits[g]>startup[g]) startup[g]=start_hits[g];
++    }
++    int combat[COMBAT_GROUPS] = {0};
++    for (int shift=0; shift<SIDE*SIDE; shift++) {
++        int hits[COMBAT_GROUPS] = {0};
++        for (int i=0; i<COMBAT_POINTS; i++) {
++            const uint8_t *a=pixels+(COMBAT_START+2*i)*BYTES+4*shift;
++            if (a[1]>135 && (int)a[1]-a[BYTES+1]>54) hits[combat_strokes[i].group]++;
++        }
++        for (int i=0;i<COMBAT_GROUPS;i++) if (hits[i]>combat[i]) combat[i]=hits[i];
++    }
++    int bar[2] = {0,0};
++    for (int i=0;i<8;i++) {
++        const uint8_t *p=pixels+(BAR_START+i)*BYTES+12*4;
++        if (p[1]>=18 && p[1]<=115 && abs((int)p[0]-p[1])<=4 && abs((int)p[2]-p[1])<=4)
++            bar[i/4]++;
++    }
++    int focus=-1;
++    if (bar[0]>=3 && bar[0]>bar[1]) focus=0;
++    else if (bar[1]>=3 && bar[1]>bar[0]) focus=1;
++    else if (votes[1]!=votes[2] && (votes[1]>=9 || votes[2]>=9)) focus=votes[1]>votes[2]?0:1;
++    uint32_t packed=(uint32_t)event;
++    int x=packed>>16, y=packed&0xffff;
++    int target=-1;
++    int scene=SCREEN_MENU_NONE;
++    const char *name="unmapped";
++    if (votes[3]>=12) {
++        scene=SCREEN_MENU_LOAD;
++        name="load slots";
++        target=screen_load_row(x, y);
++        focus=-1;
++        for (int row=0;row<5;row++) {
++            int blue_votes=0;
++            for (int k=0;k<3;k++) {
++                const uint8_t *v=pixels+(2*N+2*MENU_POINTS+3*row+k)*BYTES+12*4;
++                int red=im->fmt==VK_FORMAT_B8G8R8A8_UNORM || im->fmt==VK_FORMAT_B8G8R8A8_SRGB ? 2:0;
++                if ((int)v[1]-v[red]>8) blue_votes++;
++            }
++            if (blue_votes>=2) {
++                if (focus>=0) { focus=-1; break; }
++                focus=row;
++            }
++        }
++    } else if (votes[0]>=12 && (focus>=0 || votes[1]>=3 || votes[2]>=3)) {
++        scene=SCREEN_MENU_MAIN;
++        name="main menu";
++        target=screen_main_row(x, y);
++    }
++    if (!scene && (combat[COMBAT_COMMAND]>=11 || combat[COMBAT_ACTION]>=11)) {
++        int command=combat[COMBAT_COMMAND]>combat[COMBAT_ACTION];
++        int rows=command?4:3;
++        scene=command?SCREEN_MENU_COMMAND:SCREEN_MENU_ACTION;
++        name=command?"battle commands":"battle actions";
++        focus=-1;
++        if (combat[COMBAT_COMMAND]!=combat[COMBAT_ACTION]) {
++            target=screen_battle_row(x,y,rows);
++            int red=im->fmt==VK_FORMAT_B8G8R8A8_UNORM || im->fmt==VK_FORMAT_B8G8R8A8_SRGB ? 2:0;
++            for (int row=0;row<rows;row++) {
++                int cyan=0;
++                for (int k=0;k<3;k++) {
++                    const uint8_t *v=pixels+(COMBAT_ROWS+3*row+k)*BYTES+12*4;
++                    if (v[1]>105 && (int)v[1]-v[red]>65) cyan++;
++                }
++                if (cyan>=2) {
++                    if (focus>=0) { focus=-1; break; }
++                    focus=row;
++                }
++            }
++        }
++    }
++    uint64_t key=0;
++    now=mono_ns();
++    if (event && (uint32_t)(now / 1000000)-(uint32_t)(event >> 32)>=350) return;
++    if (atomic_load(&new_game_dialog)) {
++        int choice=screen_new_game_action(x,y);
++        if (choice) {
++            atomic_store(&new_game_dialog,0);
++            if (choice>0 && scene==SCREEN_MENU_MAIN && focus==0) dm_screen_button(DM_BTN_A);
++            VKLOG("new game dialog choice %d scene %d focus %d",choice,scene,focus);
++        }
++        return;
++    }
++    int action=screen_menu_action(&menu_pending, scene, focus, target, now, retry);
++    if (action==SCREEN_MENU_CONFIRM) {
++        if (scene==SCREEN_MENU_MAIN && focus==0) {
++            atomic_store(&new_game_dialog,1);
++            name="new game dialog open";
++        } else key=DM_BTN_A;
++    }
++    if (action==SCREEN_MENU_UP) key=DM_BTN_UP;
++    if (action==SCREEN_MENU_DOWN) key=DM_BTN_DOWN;
++    // Subtitles produce a horizontal run of white glyph edges at the same baseline.
++    // Known menus and battle HUD are handled first, even if they contain text here.
++    int subtitle=0;
++    if (!scene && !retry && combat[COMBAT_SKIP]<10 && votes[0]<12) {
++        int step=(3*h+540)/1080;
++        const uint8_t *block=pixels+sub_offset;
++        for (int row=step; row<sub_h-step && !subtitle; row++) {
++            int count=0;
++            const uint8_t *a=block+(size_t)row*sub_w*4;
++            const uint8_t *b=a+(flipped?-step:step)*sub_w*4;
++            for (int i=0; i<sub_w; i++,a+=4,b+=4)
++                if (a[0]>165 && a[1]>165 && a[2]>165 && abs((int)a[0]-a[2])<66 &&
++                    b[1]<110 && (int)a[1]-b[1]>85) count++;
++            subtitle=count*500>=85*sub_w;
++        }
++    }
++    if (!scene && !retry) {
++        if (best>=13) { name="attack tutorial"; key=DM_BTN_A; }
++        else if (startup[0]>=11 && startup[1]>=11 && x>=460 && x<1475 && y>=440 && y<680) {
++            name="launch notice"; key=DM_BTN_A;
++        } else if (x>=650 && x<1280 && y>=890 && y<980 &&
++                   (startup[2]>=9 || startup[3]>=9 || startup[4]>=9 || startup[5]>=9 ||
++                    (votes[0]>=14 && votes[1]<3 && votes[2]<3 && bar[0]<2 && bar[1]<2))) {
++            name="title prompt"; key=DM_BTN_A;
++        } else if (combat[COMBAT_SKIP]<10 && combat[COMBAT_RADIO]>=13) {
++            name="battle dialogue"; key=DM_BTN_A;
++        } else if (combat[COMBAT_SKIP]<10 && combat[COMBAT_WAVE]>=11 && combat[COMBAT_CITY]>=9) {
++            name="battle map current focus"; key=DM_BTN_A;
++        } else if (subtitle) {
++            name="dialogue subtitle"; key=DM_BTN_A;
++        }
++    }
++    if (key) { dm_screen_button(key); last_action=now; }
++    VKLOG("screen tap %s (%d,%d) key %llu scores %d/%d/%d/%d focus %d bars %d/%d startup %d/%d/%d/%d/%d/%d combat %d/%d/%d/%d/%d/%d",
++          name,x,y,(unsigned long long)key,votes[0],votes[1],votes[2],votes[3],focus,bar[0],bar[1],
++          startup[0],startup[1],startup[2],startup[3],startup[4],startup[5],
++          combat[0],combat[1],combat[2],combat[3],combat[4],combat[5]);
++}
+ // headless frame shots
+ static int shot_wanted(uint64_t n) {
+     static uint64_t until; const char *k = getenv("DM_VK_SHOTS");   // a DM_CTL "env DM_VK_SHOTS=N" line: each of the next N presents (a transition caught frame by frame)
+@@ -1062,6 +1367,9 @@ uint64_t mtl_present(const tex_t *t, double period, const int crop[4]) {
+     if (!im) { no_img++; return present_enqueue(NULL, NULL, n, period); }
+     if (im->layout != VK_IMAGE_LAYOUT_GENERAL) { undrawn++; return present_enqueue(NULL, NULL, n, period); }   // never drawn into: nothing to show yet
+     shown++; atomic_fetch_add(&g_fps_frames, 1);
++    uint64_t tapped = dm_take_screen_tap();
++    if (tapped || (menu_pending.scene && mono_ns()>=menu_pending.next_check))
++        route_screen_tap(im, crop, tapped);
+     if (shot_wanted(n)) shot(im, n);
+     { void vk_pass_dump_poll(uint64_t done); uint64_t vk_fence_done(void); vk_pass_dump_poll(vk_fence_done()); void vk_pass_frame(void); vk_pass_frame(); void vk_tex_sweep(void); vk_tex_sweep(); }
+     if (n % 1800 == 0) {   // every ~30 s: the pipeline cache to disk on a thread of its own (an Android app can be killed without any exit path)
+diff --git a/nxnative/dm/host/hle_hid.c b/nxnative/dm/host/hle_hid.c
+index e8aae38..b1e5cd0 100644
+--- a/nxnative/dm/host/hle_hid.c
++++ b/nxnative/dm/host/hle_hid.c
+@@ -46,6 +46,7 @@ static void shake_note(void) {
+     if (on) { if (t >= atomic_load(&g_shake_end)) atomic_store(&g_shake_t0, t); atomic_store(&g_shake_end, UINT64_MAX); }
+     else { uint64_t t0 = atomic_load(&g_shake_t0); atomic_store(&g_shake_end, t0 + ((t - t0) / SHAKE_CYCLE_NS + 1) * SHAKE_CYCLE_NS); }
+ }
++void dm_touch_button(uint64_t bit) { atomic_fetch_or(&g_latch, bit); }
+ void dm_input_set(uint64_t buttons, int32_t lx, int32_t ly, int32_t rx, int32_t ry) {
+     uint64_t old = atomic_exchange(&g_btn, buttons); atomic_fetch_or(&g_latch, buttons & ~old); atomic_store(&g_axes, pack(lx, ly, rx, ry));
+     shake_note();
+diff --git a/tests/test_overlay_visibility.py b/tests/test_overlay_visibility.py
+index 5c64c6c..2ec237d 100644
+--- a/tests/test_overlay_visibility.py
++++ b/tests/test_overlay_visibility.py
+@@ -27,6 +27,9 @@ class OverlayVisibility(unittest.TestCase):
+         harness = r'''
+ #include <assert.h>
+ #include <stdatomic.h>
++#include "screen_tap.h"
++static _Atomic int tutorial_touch, screen_test_a;
++static _Atomic uint64_t screen_tap_mailbox;
+ #include <stdlib.h>
+ #include <string.h>
+ #include "front.h"
+@@ -62,7 +65,7 @@ enum { AKEYCODE_BACK = 1, AKEYCODE_BUTTON_MODE, AKEYCODE_MENU, TEST_PAD_KEY };
+ enum { AKEY_EVENT_ACTION_DOWN, AKEY_EVENT_ACTION_UP };
+ enum { AMOTION_EVENT_ACTION_DOWN, AMOTION_EVENT_ACTION_UP, AMOTION_EVENT_ACTION_CANCEL,
+        AMOTION_EVENT_ACTION_POINTER_DOWN, AMOTION_EVENT_ACTION_POINTER_UP };
+-enum { AMOTION_EVENT_ACTION_MASK = 255, AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT = 8 };
++enum { AMOTION_EVENT_ACTION_MOVE = 19, AMOTION_EVENT_ACTION_MASK = 255, AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT = 8 };
+ enum { AMOTION_EVENT_AXIS_X, AMOTION_EVENT_AXIS_Y, AMOTION_EVENT_AXIS_Z, AMOTION_EVENT_AXIS_RZ,
+        AMOTION_EVENT_AXIS_LTRIGGER, AMOTION_EVENT_AXIS_RTRIGGER, AMOTION_EVENT_AXIS_HAT_X,
+        AMOTION_EVENT_AXIS_HAT_Y, AMOTION_EVENT_AXIS_BRAKE, AMOTION_EVENT_AXIS_GAS };
+@@ -342,8 +345,81 @@ static void no_menu_button(void) {
+     assert(!dm_overlay_hidden(layout, menu) && !dm_overlay_off(layout, menu));
+     atomic_store(&g_set_overlay, 0); controls(0);   // the default again: the menu button answers
+ }
++static void picture_coordinates(void) {
++    const float rect[] = {304.f/3168, 0, 2560.f/3168, 1};
++    int x, y;
++    assert(!screen_game_point(303,720,3168,1440,rect,&x,&y));
++    assert(!screen_game_point(2864,720,3168,1440,rect,&x,&y));
++    assert(!screen_game_point(1584,1440,3168,1440,rect,&x,&y));
++    assert(!screen_game_point(1584,720,0,1440,rect,&x,&y));
++    assert(screen_game_point(1584,720,3168,1440,rect,&x,&y));
++    assert(x == 960 && y == 540);
++    assert(screen_game_point(2863,1439,3168,1440,rect,&x,&y));
++    assert(x == 1919 && y == 1079);
++}
++static void verified_menu_targets(void) {
++    screen_menu_pending pending = {0};
++    const uint64_t start = 1000000000, checked = start + 180000000;
++    assert(screen_main_row(960, 875) == 0 && screen_main_row(960, 930) == 1);
++    assert(screen_main_row(960, 500) == -1 && screen_main_row(100, 930) == -1);
++    assert(screen_load_row(300, 425) == 0 && screen_load_row(300, 755) == 2);
++    assert(screen_load_row(300, 540) == -1 && screen_load_row(960, 425) == -1);
++    assert(screen_menu_action(&pending, SCREEN_MENU_MAIN, -1, 1, start, 0) == SCREEN_MENU_NO_ACTION);
++    assert(screen_menu_action(&pending, SCREEN_MENU_MAIN, 0, -1, start, 0) == SCREEN_MENU_NO_ACTION);
++    assert(screen_menu_action(&pending, SCREEN_MENU_MAIN, 0, 1, start, 0) == SCREEN_MENU_DOWN);
++    assert(screen_menu_action(&pending, SCREEN_MENU_MAIN, 0, -1, checked, 1) == SCREEN_MENU_NO_ACTION);
++    assert(screen_menu_action(&pending, SCREEN_MENU_MAIN, 1, -1, checked + 70000000, 1) == SCREEN_MENU_CONFIRM);
++    assert(pending.scene == SCREEN_MENU_NONE);
++    assert(screen_menu_action(&pending, SCREEN_MENU_MAIN, 1, 0, start, 0) == SCREEN_MENU_UP);
++    assert(screen_menu_action(&pending, SCREEN_MENU_LOAD, 0, -1, checked, 1) == SCREEN_MENU_NO_ACTION);
++    assert(pending.scene == SCREEN_MENU_NONE);
++    assert(screen_menu_action(&pending, SCREEN_MENU_LOAD, 0, 2, start, 0) == SCREEN_MENU_DOWN);
++    assert(screen_menu_action(&pending, SCREEN_MENU_LOAD, 1, -1, checked, 1) == SCREEN_MENU_DOWN);
++    assert(screen_menu_action(&pending, SCREEN_MENU_LOAD, 2, -1, checked + 180000000, 1) == SCREEN_MENU_CONFIRM);
++    assert(screen_menu_action(&pending, SCREEN_MENU_LOAD, 1, 0, start, 0) == SCREEN_MENU_UP);
++    assert(screen_menu_action(&pending, SCREEN_MENU_LOAD, 0, -1, start + 500000000, 1) == SCREEN_MENU_NO_ACTION);
++}
++static void dedicated_back_touch(void) {
++    width = 3168; height = 1440;
++    g_set_overlay = 0;
++    g_menu_btn = 0;
++    tutorial_touch = 1;
++    float rect[4];
++    screen_back_rect(width, height, rect);
++    AInputEvent tap = {.source = AINPUT_SOURCE_TOUCHSCREEN, .type = AINPUT_EVENT_TYPE_MOTION,
++                       .action = AMOTION_EVENT_ACTION_DOWN, .x = (rect[0] + rect[2]) / 2, .y = (rect[1] + rect[3]) / 2};
++    assert(handle_event(&tap) == 1 && touches == 0);
++    tap.action = AMOTION_EVENT_ACTION_UP;
++    assert(handle_event(&tap) == 1 && (uint32_t)screen_tap_mailbox == SCREEN_TAP_BACK);
++    screen_tap_mailbox = 0;
++    tap.action = AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&tap) == 1);
++    tap.action = AMOTION_EVENT_ACTION_CANCEL;
++    assert(handle_event(&tap) == 1 && screen_tap_mailbox == 0);
++    tap.x = 2980; tap.y = 1130;  // former confirmation control
++    tap.action = AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&tap) == 1);
++    tap.action = AMOTION_EVENT_ACTION_UP;
++    assert(handle_event(&tap) == 1 && (uint32_t)screen_tap_mailbox != SCREEN_TAP_BACK);
++}
++static void new_game_dialog_buttons(void) {
++    float a[4];
++    screen_test_a_rect(3168,1440,a);
++    assert(!screen_button_at(a[0]+1,a[1]+1,3168,1440,0));
++    assert(screen_button_at(a[0]+1,a[1]+1,3168,1440,1) == SCREEN_TAP_TEST_A);
++    assert(screen_new_game_action(760,615) == -1);
++    assert(screen_new_game_action(1160,615) == 1);
++    assert(screen_new_game_action(960,615) == 0);
++    assert(screen_new_game_action(1160,571) == 0);
++    assert(screen_new_game_action(1160,658) == 0);
++    assert(screen_new_game_action(1330,615) == 0);
++}
+ int main(int argc, char **argv) {
+     assert(argc == 2); int test = atoi(argv[1]);
++    if (test == 14) { new_game_dialog_buttons(); return 0; }
++    if (test == 13) { dedicated_back_touch(); return 0; }
++    if (test == 12) { verified_menu_targets(); return 0; }
++    if (test == 11) { picture_coordinates(); return 0; }
+     if (test == 10) { players(); return 0; }
+     if (test == 9) { for (layout = 0; layout < 2; layout++) no_menu_button(); return 0; }
+     if (test == 8) { for (layout = 0; layout < 2; layout++) hidden_controls(); return 0; }
+@@ -418,6 +494,18 @@ int main(int argc, char **argv) {
+     def test_idle_controller_motion_leaves_touch_controls_usable(self):
+         self.run_case(7)
+ 
++    def test_new_game_dialog_button_bounds(self):
++        self.run_case(14)
++
++    def test_menus_prove_target_before_confirming(self):
++        self.run_case(12)
++
++    def test_back_touch_is_consumed_without_another_virtual_button(self):
++        self.run_case(13)
++
++    def test_letterboxed_touch_coordinates(self):
++        self.run_case(11)
++
+     def test_each_controller_is_a_player_of_its_own(self):
+         self.run_case(10)
+ 
+diff --git a/nxnative/dm/android/attack_prompt_signature.h b/nxnative/dm/android/attack_prompt_signature.h
+new file mode 100644
+index 0000000..8bb4b74
+--- /dev/null
++++ b/nxnative/dm/android/attack_prompt_signature.h
+@@ -0,0 +1,12 @@
++// Bright text strokes and neighbouring dark pixels on the two unchanged lines
++// of the Asian v0 attack tutorial, at the 1920 x 1080 game resolution.
++static const struct { int x, y, dx; } attack_strokes[] = {
++    {859, 480, -7}, {851, 476, -7}, {1059, 479, 7}, {931, 500, 7},
++    {1005, 508, 5}, {805, 480, -7}, {887, 478, 5}, {906, 495, 7},
++    {1101, 478, -7}, {898, 474, -7}, {1017, 490, -7}, {913, 479, -7},
++    {867, 500, 7}, {1048, 496, -7}, {875, 486, 5}, {986, 479, -7},
++    {1096, 538, -7}, {1063, 533, 7}, {1244, 548, 7}, {1237, 555, -7},
++    {1035, 540, -7}, {852, 529, -7}, {746, 543, -7}, {1348, 524, -7},
++    {1228, 524, -7}, {916, 548, -7}, {989, 548, -7}, {609, 537, 7},
++    {450, 536, -7}, {1451, 546, -7}, {1356, 543, -7}, {639, 537, -7},
++};
+diff --git a/nxnative/dm/android/screen_tap.h b/nxnative/dm/android/screen_tap.h
+new file mode 100644
+index 0000000..c4fc592
+--- /dev/null
++++ b/nxnative/dm/android/screen_tap.h
+@@ -0,0 +1,126 @@
++// Recognize one short, stationary contact. A drag, cancel or second finger
++// disarms the gesture until the next down, including a drag back to its origin.
++#pragma once
++#include <stdint.h>
++#include <math.h>
++
++typedef struct {
++    int armed;
++    int64_t down_ns;
++    float x, y;
++} screen_tap;
++
++static inline int screen_tap_update(screen_tap *tap, int down, int up, int cancel,
++                                    int64_t time_ns, float x, float y, float slop) {
++    if (down) *tap = (screen_tap){1, time_ns, x, y};
++    float dx = x - tap->x, dy = y - tap->y;
++    if (cancel || dx * dx + dy * dy > slop * slop ||
++        time_ns - tap->down_ns > 350000000LL) tap->armed = 0;
++    int confirm = up && tap->armed;
++    if (up) tap->armed = 0;
++    return confirm;
++}
++
++// Use the same size and margins in Android input and Vulkan presentation.
++static inline void screen_back_rect(float width, float height, float rect[4]) {
++    float size = height * 0.12f;
++    rect[0] = width - height * 0.04f - size;
++    rect[1] = height - height * 0.06f - size;
++    rect[2] = rect[0] + size;
++    rect[3] = rect[1] + size;
++}
++
++static inline int screen_back_contains(float x, float y, float width, float height) {
++    if (!(width > 0 && height > 0)) return 0;
++    float rect[4];
++    screen_back_rect(width, height, rect);
++    return x >= rect[0] && x < rect[2] && y >= rect[1] && y < rect[3];
++}
++
++#define SCREEN_TAP_BACK UINT32_MAX
++#define SCREEN_TAP_TEST_A (UINT32_MAX - 1)
++
++static inline void screen_test_a_rect(float width, float height, float rect[4]) {
++    screen_back_rect(width, height, rect);
++    rect[1] -= height * .145f;
++    rect[3] -= height * .145f;
++}
++
++static inline uint32_t screen_button_at(float x, float y, float width, float height, int test_a) {
++    if (screen_back_contains(x, y, width, height)) return SCREEN_TAP_BACK;
++    if (test_a && width > 0 && height > 0) {
++        float rect[4];
++        screen_test_a_rect(width, height, rect);
++        if (x >= rect[0] && x < rect[2] && y >= rect[1] && y < rect[3]) return SCREEN_TAP_TEST_A;
++    }
++    return 0;
++}
++
++static inline int screen_game_point(float px, float py, float width, float height,
++                                    const float rect[4], int *x, int *y) {
++    if (!(width > 0 && height > 0 && rect[2] > 0 && rect[3] > 0)) return 0;
++    float u = (px / width - rect[0]) / rect[2];
++    float v = (py / height - rect[1]) / rect[3];
++    if (!(u >= 0 && u < 1 && v >= 0 && v < 1)) return 0;
++    *x = (int)(u * 1920);
++    *y = (int)(v * 1080);
++    return 1;
++}
++
++enum { SCREEN_MENU_NONE, SCREEN_MENU_MAIN, SCREEN_MENU_LOAD, SCREEN_MENU_COMMAND, SCREEN_MENU_ACTION };
++enum { SCREEN_MENU_NO_ACTION, SCREEN_MENU_CONFIRM, SCREEN_MENU_UP, SCREEN_MENU_DOWN };
++
++typedef struct {
++    int scene, expected, target;
++    uint64_t next_check, expires;
++} screen_menu_pending;
++
++static inline int screen_main_row(int x, int y) {
++    if (x <= 710 || x >= 1210 || y < 835 || y >= 968) return -1;
++    return y < 900 ? 0 : 1;
++}
++
++static inline int screen_load_row(int x, int y) {
++    if (x < 0 || x >= 860 || y < 393) return -1;
++    int offset = y - 393;
++    return offset < 157*5 && offset%157 < 140 ? offset/157 : -1;
++}
++
++static inline int screen_battle_row(int x, int y, int rows) {
++    if (x < 90 || x >= 610 || y < 371) return -1;
++    int row = (y - 371) / 60;
++    return row < rows && (y - 371) % 60 < 54 ? row : -1;
++}
++
++// Confirm only if the tapped row is focused on this same, recognized screen.
++// For another row, request one step and prove the expected highlight before
++// moving further. Timeouts, ambiguous highlights and scene changes fail closed.
++static inline int screen_menu_action(screen_menu_pending *pending, int scene, int focus,
++                                     int row, uint64_t now, int retry) {
++    if (retry) {
++        if (!scene || scene != pending->scene || now >= pending->expires || focus != pending->expected) {
++            if (scene == pending->scene && now < pending->expires) {
++                pending->next_check = now + 70000000;
++            } else pending->scene = SCREEN_MENU_NONE;
++            return SCREEN_MENU_NO_ACTION;
++        }
++        row = pending->target;
++    }
++    pending->scene = SCREEN_MENU_NONE;
++    if (!scene || row < 0 || focus < 0) return SCREEN_MENU_NO_ACTION;
++    if (row == focus) return SCREEN_MENU_CONFIRM;
++    int step = row < focus ? -1 : 1;
++    *pending = (screen_menu_pending){scene, focus + step, row, now + 180000000, now + 500000000};
++    return step < 0 ? SCREEN_MENU_UP : SCREEN_MENU_DOWN;
++}
++
++// Dialog button rectangles in game coordinates, also used by the presenter.
++enum { SCREEN_NEW_TOP = 572, SCREEN_NEW_BOTTOM = 658,
++       SCREEN_NEW_BACK_LEFT = 590, SCREEN_NEW_BACK_RIGHT = 930,
++       SCREEN_NEW_START_LEFT = 990, SCREEN_NEW_START_RIGHT = 1330 };
++static inline int screen_new_game_action(int x, int y) {
++    if (y < SCREEN_NEW_TOP || y >= SCREEN_NEW_BOTTOM) return 0;
++    if (x >= SCREEN_NEW_BACK_LEFT && x < SCREEN_NEW_BACK_RIGHT) return -1;
++    if (x >= SCREEN_NEW_START_LEFT && x < SCREEN_NEW_START_RIGHT) return 1;
++    return 0;
++}
+diff --git a/nxnative/dm/android/start_menu_signature.h b/nxnative/dm/android/start_menu_signature.h
+new file mode 100644
+index 0000000..7ead3fc
+--- /dev/null
++++ b/nxnative/dm/android/start_menu_signature.h
+@@ -0,0 +1,60 @@
++// Paired samples for the title, highlighted NEW GAME and LOAD GAME, and load panel heading.
++static const struct { int x, y, dx; } start_strokes[] = {
++    {1235,127,8}, {734,142,8}, {1144,103,8}, {1015,129,8},
++    {561,122,8}, {1413,112,8}, {1134,150,8}, {784,126,8},
++    {1036,151,8}, {1015,99,8}, {1095,144,8}, {889,135,8},
++    {1013,138,8}, {1137,129,8}, {1091,108,8}, {822,115,8},
++    {867,869,8}, {1079,868,8}, {1020,845,8}, {840,886,8},
++    {1009,867,8}, {1050,865,8}, {1066,877,8}, {1053,859,8},
++    {841,879,8}, {1002,881,8}, {1017,850,8}, {866,891,8},
++    {861,888,8}, {839,872,8}, {1079,879,8}, {1120,891,8},
++    {857,941,8}, {817,916,8}, {1059,951,8}, {855,947,8},
++    {1111,923,8}, {1109,937,8}, {1128,933,8}, {1110,915,8},
++    {1061,929,8}, {1016,951,8}, {813,920,8}, {1016,943,8},
++    {1129,910,8}, {855,953,8}, {1107,947,8}, {1059,940,8},
++    {301,164,8}, {245,145,8}, {204,156,8}, {224,108,8},
++    {288,170,8}, {200,169,8}, {225,124,8}, {261,137,8},
++    {336,120,8}, {291,142,8}, {225,118,8}, {273,139,8},
++    {276,144,8}, {219,167,8}, {180,144,8}, {307,146,8},
++};
++
++// Paired glyph samples from the Chinese launch notice and four visible phases
++// of the title prompt. Both notice lines must match.
++static const struct { int x, y, dx; } startup_strokes[][16] = {
++    {
++        {943,444,5}, {938,461,-5}, {987,456,5}, {953,471,5},
++        {919,468,5}, {965,445,-5}, {931,448,-5}, {984,470,-7},
++        {909,461,5}, {950,459,7}, {985,445,5}, {929,457,5},
++        {937,472,-5}, {971,467,5}, {918,457,5}, {971,456,-7},
++    },
++    {
++        {1056,612,7}, {1108,548,-5}, {1203,532,5}, {499,525,-5},
++        {769,648,5}, {916,592,5}, {512,527,5}, {795,542,-5},
++        {1151,628,5}, {738,578,5}, {836,654,-5}, {988,653,7},
++        {953,576,5}, {692,589,5}, {979,616,5}, {1062,541,5},
++    },
++    {
++        {939,944,5}, {754,918,-5}, {684,926,5}, {1001,941,5},
++        {1037,918,5}, {986,941,5}, {707,921,5}, {721,929,5},
++        {683,945,5}, {810,961,7}, {793,960,-5}, {930,960,5},
++        {854,941,5}, {808,939,7}, {831,937,5}, {780,962,5},
++    },
++    {
++        {1237,923,-5}, {1203,940,-5}, {1241,961,5}, {717,953,5},
++        {746,927,5}, {855,924,-5}, {1032,933,5}, {756,963,-5},
++        {1037,918,-7}, {793,922,-5}, {986,941,5}, {775,905,-7},
++        {707,921,7}, {994,919,5}, {700,937,-5}, {817,924,5},
++    },
++    {
++        {939,944,5}, {949,940,-5}, {900,943,-5}, {746,927,5},
++        {959,961,-5}, {1037,918,7}, {986,941,5}, {1246,941,-5},
++        {927,947,5}, {1156,919,5}, {782,963,5}, {732,923,7},
++        {786,902,-5}, {1054,961,5}, {861,949,5}, {1247,950,-7},
++    },
++    {
++        {722,942,-7}, {951,916,-5}, {939,944,5}, {709,930,5},
++        {1126,898,5}, {754,918,-5}, {717,953,5}, {746,927,5},
++        {1032,933,5}, {826,906,7}, {1037,918,-7}, {986,941,5},
++        {693,919,-5}, {707,921,5}, {994,919,5}, {721,929,5},
++    },
++};
+diff --git a/nxnative/dm/android/battle_touch_signatures.h b/nxnative/dm/android/battle_touch_signatures.h
+new file mode 100644
+index 0000000..7842af8
+--- /dev/null
++++ b/nxnative/dm/android/battle_touch_signatures.h
+@@ -0,0 +1,95 @@
++// Immutable HUD and menu text samples, independent of the current unit or dialogue line.
++enum { COMBAT_COMMAND, COMBAT_ACTION, COMBAT_WAVE, COMBAT_CITY, COMBAT_RADIO, COMBAT_SKIP, COMBAT_GROUPS };
++static const struct { int x,y,group; } combat_strokes[] = {
++    {109, 321, COMBAT_COMMAND},
++    {123, 318, COMBAT_COMMAND},
++    {145, 323, COMBAT_COMMAND},
++    {167, 318, COMBAT_COMMAND},
++    {188, 323, COMBAT_COMMAND},
++    {202, 323, COMBAT_COMMAND},
++    {223, 323, COMBAT_COMMAND},
++    {244, 323, COMBAT_COMMAND},
++    {265, 322, COMBAT_COMMAND},
++    {300, 319, COMBAT_COMMAND},
++    {322, 319, COMBAT_COMMAND},
++    {344, 325, COMBAT_COMMAND},
++    {366, 319, COMBAT_COMMAND},
++    {381, 321, COMBAT_COMMAND},
++    {403, 318, COMBAT_COMMAND},
++    {425, 323, COMBAT_COMMAND},
++    {125, 323, COMBAT_ACTION},
++    {139, 322, COMBAT_ACTION},
++    {154, 317, COMBAT_ACTION},
++    {176, 323, COMBAT_ACTION},
++    {191, 318, COMBAT_ACTION},
++    {213, 320, COMBAT_ACTION},
++    {227, 323, COMBAT_ACTION},
++    {249, 323, COMBAT_ACTION},
++    {286, 319, COMBAT_ACTION},
++    {301, 323, COMBAT_ACTION},
++    {323, 323, COMBAT_ACTION},
++    {337, 325, COMBAT_ACTION},
++    {359, 319, COMBAT_ACTION},
++    {374, 317, COMBAT_ACTION},
++    {396, 323, COMBAT_ACTION},
++    {411, 323, COMBAT_ACTION},
++    {1338, 83, COMBAT_WAVE},
++    {1348, 74, COMBAT_WAVE},
++    {1355, 78, COMBAT_WAVE},
++    {1362, 76, COMBAT_WAVE},
++    {1369, 74, COMBAT_WAVE},
++    {1376, 75, COMBAT_WAVE},
++    {1383, 74, COMBAT_WAVE},
++    {1390, 75, COMBAT_WAVE},
++    {1397, 69, COMBAT_WAVE},
++    {1404, 75, COMBAT_WAVE},
++    {1411, 70, COMBAT_WAVE},
++    {1418, 75, COMBAT_WAVE},
++    {1425, 71, COMBAT_WAVE},
++    {1432, 71, COMBAT_WAVE},
++    {1443, 84, COMBAT_WAVE},
++    {1711, 73, COMBAT_CITY},
++    {1718, 69, COMBAT_CITY},
++    {1725, 70, COMBAT_CITY},
++    {1733, 70, COMBAT_CITY},
++    {1740, 75, COMBAT_CITY},
++    {1747, 69, COMBAT_CITY},
++    {1755, 70, COMBAT_CITY},
++    {1762, 75, COMBAT_CITY},
++    {1769, 69, COMBAT_CITY},
++    {1777, 70, COMBAT_CITY},
++    {1784, 75, COMBAT_CITY},
++    {1791, 70, COMBAT_CITY},
++    {115, 92, COMBAT_RADIO},
++    {136, 92, COMBAT_RADIO},
++    {157, 93, COMBAT_RADIO},
++    {185, 94, COMBAT_RADIO},
++    {206, 95, COMBAT_RADIO},
++    {227, 96, COMBAT_RADIO},
++    {255, 97, COMBAT_RADIO},
++    {276, 98, COMBAT_RADIO},
++    {304, 99, COMBAT_RADIO},
++    {325, 100, COMBAT_RADIO},
++    {346, 100, COMBAT_RADIO},
++    {374, 102, COMBAT_RADIO},
++    {395, 102, COMBAT_RADIO},
++    {416, 103, COMBAT_RADIO},
++    {444, 104, COMBAT_RADIO},
++    {465, 105, COMBAT_RADIO},
++    {770, 522, COMBAT_SKIP},
++    {791, 533, COMBAT_SKIP},
++    {818, 523, COMBAT_SKIP},
++    {839, 523, COMBAT_SKIP},
++    {863, 547, COMBAT_SKIP},
++    {884, 529, COMBAT_SKIP},
++    {908, 528, COMBAT_SKIP},
++    {929, 528, COMBAT_SKIP},
++    {953, 554, COMBAT_SKIP},
++    {976, 529, COMBAT_SKIP},
++    {998, 523, COMBAT_SKIP},
++    {1019, 533, COMBAT_SKIP},
++    {1043, 522, COMBAT_SKIP},
++    {1064, 557, COMBAT_SKIP},
++    {1088, 535, COMBAT_SKIP},
++    {1109, 529, COMBAT_SKIP},
++};

@@ -1,0 +1,13 @@
+/.m0/
+/m1-logs/
+__pycache__/
+*.py[cod]
+*.keys
+signing-key.json
+*.apk
+*.xci
+*.nsp
+*.nsz
+*.nca
+*.cpk
+*.CPK

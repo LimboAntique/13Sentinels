@@ -1,0 +1,190 @@
+diff --git a/nxnative/dm/android/front_android.c b/nxnative/dm/android/front_android.c
+index 8edfc8c..f453e99 100644
+--- a/nxnative/dm/android/front_android.c
++++ b/nxnative/dm/android/front_android.c
+@@ -11,6 +11,7 @@
+ #include "dm_input.h"
+ #include "pad_slots.h"
+ #include "overlay_layout.h"
++#include "screen_tap.h"
+ #include "pixel_font.h"
+ #include "saves_android.h"
+ #include <math.h>
+@@ -1026,6 +1027,14 @@ int front_text_input(const char *title, const char *sub, const char *guide, cons
+ }
+ 
+ __attribute__((weak)) void dm_picture_rect(float r[4]);   // gfx_vk_present.c
++static _Atomic int tutorial_touch;
++static _Atomic int64_t tutorial_tap_ns;
++int64_t dm_take_tutorial_tap(void) { return atomic_exchange(&tutorial_tap_ns, 0); }
++void dm_confirm_tutorial(void) {
++    extern void dm_latch_confirm(void);
++    if (!atomic_load(&g_bg) && dm_menu_state() < 0) dm_latch_confirm();
++}
++
+ static void touch_event(AInputEvent *e) {
+     ANativeWindow *w = phone_window(); float W = w ? (float)ANativeWindow_getWidth(w) : 1, H = w ? (float)ANativeWindow_getHeight(w) : 1;
+     if (atomic_load(&g_tx_on)) { tx_touch(e, W, H); return; }   // the text entry's keys
+@@ -1039,6 +1048,15 @@ static void touch_event(AInputEvent *e) {
+         if (c >= 0 && OV_CTLS[c].kind == OV_MENU) { atomic_store(&g_menu_t, mono_ns()); dm_haptics_android_tap(); menu_grab(id, &OV_CTLS[c], AMotionEvent_getX(e, (size_t)i), AMotionEvent_getY(e, (size_t)i), W, H); }
+         if (!atomic_exchange(&g_overlay, 1) && !atomic_load(&g_pads)) dm_haptics_android_device(-1);   // keep vibration on a used controller that is still attached
+     }
++    if (atomic_load(&tutorial_touch) && pc) {
++        static screen_tap tap;
++        int id = AMotionEvent_getPointerId(e, 0) & 31;
++        int cancel = pc != 1 || act == AMOTION_EVENT_ACTION_CANCEL || g_ptr_ctl[id] != 0;
++        int64_t now = mono_ns();
++        if (screen_tap_update(&tap, act == AMOTION_EVENT_ACTION_DOWN, act == AMOTION_EVENT_ACTION_UP,
++                              cancel, now, AMotionEvent_getX(e, 0), AMotionEvent_getY(e, 0), H * 0.015f))
++            atomic_store(&tutorial_tap_ns, now);
++    }
+     uint64_t btn = 0; int32_t lx = 0, ly = 0, rx = 0, ry = 0; float kn[2][2] = {{0, 0}, {0, 0}}; int open = 0, held[2] = {0, 0};
+     dm_touch t[16]; int n = 0;
+     float pic[4] = {0, 0, 1, 1}; if (dm_picture_rect) dm_picture_rect(pic); if (pic[2] <= 0 || pic[3] <= 0) pic[2] = pic[3] = 1;   // gfx_vk_present.c: the picture inside the window
+@@ -1404,6 +1422,7 @@ __attribute__((visibility("default"))) void ANativeActivity_onCreate(ANativeActi
+     snprintf(p, sizeof p, "%s/temp", act->internalDataPath); mkdir(p, 0700); setenv("DM_TEMP", p, 0);
+     snprintf(p, sizeof p, "%s/shaders.dmsv", g_root); setenv("DM_VK_SHADERS", p, 0);
+     snprintf(p, sizeof p, "%s/env.txt", g_root); env_file(p);
++    atomic_store(&tutorial_touch, getenv("DM_ATTACK_TUTORIAL_TAP") != NULL);
+     { const char *e = getenv("DM_MENU_BUTTON"); if (e && *e && !atoi(e)) { atomic_store(&g_menu_btn, 0); LOG("[overlay] DM_MENU_BUTTON=0: no menu button (Back opens the menu)"); } }
+ #ifdef DM_RELEASE
+     unsetenv("DM_CTL");   // a release build takes no remote key presses (the control file is a development tool)
+diff --git a/nxnative/dm/android/gfx_vk_present.c b/nxnative/dm/android/gfx_vk_present.c
+index 3abaf44..dd4bb96 100644
+--- a/nxnative/dm/android/gfx_vk_present.c
++++ b/nxnative/dm/android/gfx_vk_present.c
+@@ -937,6 +937,53 @@ static void present_window(vkimg_t *im, const int crop[4], double period, uint64
+         if ((c.currentTransform & (VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR | VK_SURFACE_TRANSFORM_ROTATE_270_BIT_KHR)) != (VkSurfaceTransformFlagsKHR)g_pre) swap_destroy();
+     }
+ }
++#include "attack_prompt_signature.h"
++extern int64_t dm_take_tutorial_tap(void);
++extern void dm_confirm_tutorial(void);
++
++// Read a few small text patches only when a tap has ended. The title and
++// instruction must both match in the same frame before a button is latched.
++static void attack_tutorial_tap(vkimg_t *im, const int *crop, uint64_t tapped) {
++    static uint64_t last_confirm;
++    if (mono_ns() - tapped > 350000000 || tapped - last_confirm < 450000000) return;
++    if (im->fmt != VK_FORMAT_R8G8B8A8_UNORM && im->fmt != VK_FORMAT_R8G8B8A8_SRGB &&
++        im->fmt != VK_FORMAT_B8G8R8A8_UNORM && im->fmt != VK_FORMAT_B8G8R8A8_SRGB) return;
++    int x0 = crop ? crop[0] : 0, y0 = crop ? crop[1] : 0;
++    int w = crop && crop[2] ? crop[2] : (int)im->w, h = crop && crop[3] ? crop[3] : (int)im->h;
++    if (w < 640 || h < 360 || w * 9 != h * 16 || x0 < 0 || y0 < 0 ||
++        x0 + w > (int)im->w || y0 + h > (int)im->h) return;
++    enum { N = sizeof attack_strokes / sizeof attack_strokes[0], SIDE = 5, BYTES = SIDE * SIDE * 4 };
++    VkBufferImageCopy regions[2*N];
++    VkBuffer buffer; VkDeviceSize offset;
++    void mtl_sub_begin(void); uint64_t mtl_sub_commit(void); int mtl_wait(uint64_t, uint64_t);
++    mtl_sub_begin();
++    uint8_t *pixels = vk_scratch(sizeof regions / sizeof regions[0] * BYTES, 16, &buffer, &offset);
++    if (!pixels) { mtl_sub_commit(); return; }
++    int flipped = vk_window_bottom_up();
++    for (int i = 0; i < 2*N; i++) {
++        int x = (attack_strokes[i/2].x + (i%2 ? attack_strokes[i/2].dx : 0)) * w / 1920;
++        int y = attack_strokes[i/2].y * h / 1080;
++        regions[i] = (VkBufferImageCopy){offset+i*BYTES,0,0,{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},
++            {x0+x-2,y0+(flipped ? h-1-y : y)-2,0},{SIDE,SIDE,1}};
++    }
++    VkCommandBuffer cb = vk_cmd(); vk_img_barrier_all(cb);
++    vkCmdCopyImageToBuffer(cb, im->img, VK_IMAGE_LAYOUT_GENERAL, buffer, 2*N, regions);
++    if (!mtl_wait(mtl_sub_commit(), ~0ull)) return;
++    int best = 0;
++    for (int j = 0; j < SIDE*SIDE; j++) {
++        int hits[2] = {0,0};
++        for (int i = 0; i < N; i++) {
++            const uint8_t *a = pixels + 2*i*BYTES + 4*j, *b = a + BYTES;
++            if ((int)a[1] - b[1] > 65 && a[1] > 105) hits[2*i/N]++;
++        }
++        int score = hits[0] < hits[1] ? hits[0] : hits[1];
++        if (score > best) best = score;
++    }
++    if (best >= 13 && mono_ns() - tapped < 350000000) {
++        last_confirm = tapped; dm_confirm_tutorial();
++        VKLOG("attack tutorial tap: confirm (score %d/16)", best);
++    } else VKLOG("attack tutorial tap: no confirm (score %d/16)", best);
++}
+ // headless frame shots
+ static int shot_wanted(uint64_t n) {
+     static uint64_t until; const char *k = getenv("DM_VK_SHOTS");   // a DM_CTL "env DM_VK_SHOTS=N" line: each of the next N presents (a transition caught frame by frame)
+@@ -1062,6 +1109,8 @@ uint64_t mtl_present(const tex_t *t, double period, const int crop[4]) {
+     if (!im) { no_img++; return present_enqueue(NULL, NULL, n, period); }
+     if (im->layout != VK_IMAGE_LAYOUT_GENERAL) { undrawn++; return present_enqueue(NULL, NULL, n, period); }   // never drawn into: nothing to show yet
+     shown++; atomic_fetch_add(&g_fps_frames, 1);
++    uint64_t tapped = dm_take_tutorial_tap();
++    if (tapped) attack_tutorial_tap(im, crop, tapped);
+     if (shot_wanted(n)) shot(im, n);
+     { void vk_pass_dump_poll(uint64_t done); uint64_t vk_fence_done(void); vk_pass_dump_poll(vk_fence_done()); void vk_pass_frame(void); vk_pass_frame(); void vk_tex_sweep(void); vk_tex_sweep(); }
+     if (n % 1800 == 0) {   // every ~30 s: the pipeline cache to disk on a thread of its own (an Android app can be killed without any exit path)
+diff --git a/nxnative/dm/host/hle_hid.c b/nxnative/dm/host/hle_hid.c
+index e8aae38..cfcb57f 100644
+--- a/nxnative/dm/host/hle_hid.c
++++ b/nxnative/dm/host/hle_hid.c
+@@ -46,6 +46,7 @@ static void shake_note(void) {
+     if (on) { if (t >= atomic_load(&g_shake_end)) atomic_store(&g_shake_t0, t); atomic_store(&g_shake_end, UINT64_MAX); }
+     else { uint64_t t0 = atomic_load(&g_shake_t0); atomic_store(&g_shake_end, t0 + ((t - t0) / SHAKE_CYCLE_NS + 1) * SHAKE_CYCLE_NS); }
+ }
++void dm_latch_confirm(void) { atomic_fetch_or(&g_latch, DM_BTN_A); }
+ void dm_input_set(uint64_t buttons, int32_t lx, int32_t ly, int32_t rx, int32_t ry) {
+     uint64_t old = atomic_exchange(&g_btn, buttons); atomic_fetch_or(&g_latch, buttons & ~old); atomic_store(&g_axes, pack(lx, ly, rx, ry));
+     shake_note();
+diff --git a/tests/test_overlay_visibility.py b/tests/test_overlay_visibility.py
+index 5c64c6c..d191a57 100644
+--- a/tests/test_overlay_visibility.py
++++ b/tests/test_overlay_visibility.py
+@@ -27,6 +27,9 @@ class OverlayVisibility(unittest.TestCase):
+         harness = r'''
+ #include <assert.h>
+ #include <stdatomic.h>
++#include "screen_tap.h"
++static _Atomic int tutorial_touch;
++static _Atomic int64_t tutorial_tap_ns;
+ #include <stdlib.h>
+ #include <string.h>
+ #include "front.h"
+diff --git a/nxnative/dm/android/screen_tap.h b/nxnative/dm/android/screen_tap.h
+new file mode 100644
+index 0000000..05cd9bd
+--- /dev/null
++++ b/nxnative/dm/android/screen_tap.h
+@@ -0,0 +1,22 @@
++// Recognize one short, stationary contact. A drag, cancel or second finger
++// disarms the gesture until the next down, including a drag back to its origin.
++#pragma once
++#include <stdint.h>
++#include <math.h>
++
++typedef struct {
++    int armed;
++    int64_t down_ns;
++    float x, y;
++} screen_tap;
++
++static inline int screen_tap_update(screen_tap *tap, int down, int up, int cancel,
++                                    int64_t time_ns, float x, float y, float slop) {
++    if (down) *tap = (screen_tap){1, time_ns, x, y};
++    float dx = x - tap->x, dy = y - tap->y;
++    if (cancel || dx * dx + dy * dy > slop * slop ||
++        time_ns - tap->down_ns > 350000000LL) tap->armed = 0;
++    int confirm = up && tap->armed;
++    if (up) tap->armed = 0;
++    return confirm;
++}
+diff --git a/nxnative/dm/android/attack_prompt_signature.h b/nxnative/dm/android/attack_prompt_signature.h
+new file mode 100644
+index 0000000..8bb4b74
+--- /dev/null
++++ b/nxnative/dm/android/attack_prompt_signature.h
+@@ -0,0 +1,12 @@
++// Bright text strokes and neighbouring dark pixels on the two unchanged lines
++// of the Asian v0 attack tutorial, at the 1920 x 1080 game resolution.
++static const struct { int x, y, dx; } attack_strokes[] = {
++    {859, 480, -7}, {851, 476, -7}, {1059, 479, 7}, {931, 500, 7},
++    {1005, 508, 5}, {805, 480, -7}, {887, 478, 5}, {906, 495, 7},
++    {1101, 478, -7}, {898, 474, -7}, {1017, 490, -7}, {913, 479, -7},
++    {867, 500, 7}, {1048, 496, -7}, {875, 486, 5}, {986, 479, -7},
++    {1096, 538, -7}, {1063, 533, 7}, {1244, 548, 7}, {1237, 555, -7},
++    {1035, 540, -7}, {852, 529, -7}, {746, 543, -7}, {1348, 524, -7},
++    {1228, 524, -7}, {916, 548, -7}, {989, 548, -7}, {609, 537, 7},
++    {450, 536, -7}, {1451, 546, -7}, {1356, 543, -7}, {639, 537, -7},
++};

@@ -1,0 +1,3695 @@
+diff --git a/nxnative/dm/android/attack_prompt_signature.h b/nxnative/dm/android/attack_prompt_signature.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..8bb4b7409792b52ea236a09b721a8bd6fa3aa27b
+--- /dev/null
++++ b/nxnative/dm/android/attack_prompt_signature.h
+@@ -0,0 +1,12 @@
++// Bright text strokes and neighbouring dark pixels on the two unchanged lines
++// of the Asian v0 attack tutorial, at the 1920 x 1080 game resolution.
++static const struct { int x, y, dx; } attack_strokes[] = {
++    {859, 480, -7}, {851, 476, -7}, {1059, 479, 7}, {931, 500, 7},
++    {1005, 508, 5}, {805, 480, -7}, {887, 478, 5}, {906, 495, 7},
++    {1101, 478, -7}, {898, 474, -7}, {1017, 490, -7}, {913, 479, -7},
++    {867, 500, 7}, {1048, 496, -7}, {875, 486, 5}, {986, 479, -7},
++    {1096, 538, -7}, {1063, 533, 7}, {1244, 548, 7}, {1237, 555, -7},
++    {1035, 540, -7}, {852, 529, -7}, {746, 543, -7}, {1348, 524, -7},
++    {1228, 524, -7}, {916, 548, -7}, {989, 548, -7}, {609, 537, 7},
++    {450, 536, -7}, {1451, 546, -7}, {1356, 543, -7}, {639, 537, -7},
++};
+diff --git a/nxnative/dm/android/battle_touch_signatures.h b/nxnative/dm/android/battle_touch_signatures.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..a45d3b11df05ecea1e15fdfac540fc46630a5ebd
+--- /dev/null
++++ b/nxnative/dm/android/battle_touch_signatures.h
+@@ -0,0 +1,135 @@
++// Immutable HUD and menu text samples, independent of the current unit or dialogue line.
++enum {
++    COMBAT_COMMAND, COMBAT_ACTION, COMBAT_WAVE, COMBAT_CITY, COMBAT_RADIO, COMBAT_SKIP,
++    COMBAT_TUTORIAL_LEFT, COMBAT_TUTORIAL_RIGHT,
++    COMBAT_GROUPS
++};
++static const struct { int x,y,group; } combat_strokes[] = {
++    {109, 321, COMBAT_COMMAND},
++    {123, 318, COMBAT_COMMAND},
++    {145, 323, COMBAT_COMMAND},
++    {167, 318, COMBAT_COMMAND},
++    {188, 323, COMBAT_COMMAND},
++    {202, 323, COMBAT_COMMAND},
++    {223, 323, COMBAT_COMMAND},
++    {244, 323, COMBAT_COMMAND},
++    {265, 322, COMBAT_COMMAND},
++    {300, 319, COMBAT_COMMAND},
++    {322, 319, COMBAT_COMMAND},
++    {344, 325, COMBAT_COMMAND},
++    {366, 319, COMBAT_COMMAND},
++    {381, 321, COMBAT_COMMAND},
++    {403, 318, COMBAT_COMMAND},
++    {425, 323, COMBAT_COMMAND},
++    {125, 323, COMBAT_ACTION},
++    {139, 322, COMBAT_ACTION},
++    {154, 317, COMBAT_ACTION},
++    {176, 323, COMBAT_ACTION},
++    {191, 318, COMBAT_ACTION},
++    {213, 320, COMBAT_ACTION},
++    {227, 323, COMBAT_ACTION},
++    {249, 323, COMBAT_ACTION},
++    {286, 319, COMBAT_ACTION},
++    {301, 323, COMBAT_ACTION},
++    {323, 323, COMBAT_ACTION},
++    {337, 325, COMBAT_ACTION},
++    {359, 319, COMBAT_ACTION},
++    {374, 317, COMBAT_ACTION},
++    {396, 323, COMBAT_ACTION},
++    {411, 323, COMBAT_ACTION},
++    {1338, 83, COMBAT_WAVE},
++    {1348, 74, COMBAT_WAVE},
++    {1355, 78, COMBAT_WAVE},
++    {1362, 76, COMBAT_WAVE},
++    {1369, 74, COMBAT_WAVE},
++    {1376, 75, COMBAT_WAVE},
++    {1383, 74, COMBAT_WAVE},
++    {1390, 75, COMBAT_WAVE},
++    {1397, 69, COMBAT_WAVE},
++    {1404, 75, COMBAT_WAVE},
++    {1411, 70, COMBAT_WAVE},
++    {1418, 75, COMBAT_WAVE},
++    {1425, 71, COMBAT_WAVE},
++    {1432, 71, COMBAT_WAVE},
++    {1443, 84, COMBAT_WAVE},
++    {1711, 73, COMBAT_CITY},
++    {1718, 69, COMBAT_CITY},
++    {1725, 70, COMBAT_CITY},
++    {1733, 70, COMBAT_CITY},
++    {1740, 75, COMBAT_CITY},
++    {1747, 69, COMBAT_CITY},
++    {1755, 70, COMBAT_CITY},
++    {1762, 75, COMBAT_CITY},
++    {1769, 69, COMBAT_CITY},
++    {1777, 70, COMBAT_CITY},
++    {1784, 75, COMBAT_CITY},
++    {1791, 70, COMBAT_CITY},
++    {115, 92, COMBAT_RADIO},
++    {136, 92, COMBAT_RADIO},
++    {157, 93, COMBAT_RADIO},
++    {185, 94, COMBAT_RADIO},
++    {206, 95, COMBAT_RADIO},
++    {227, 96, COMBAT_RADIO},
++    {255, 97, COMBAT_RADIO},
++    {276, 98, COMBAT_RADIO},
++    {304, 99, COMBAT_RADIO},
++    {325, 100, COMBAT_RADIO},
++    {346, 100, COMBAT_RADIO},
++    {374, 102, COMBAT_RADIO},
++    {395, 102, COMBAT_RADIO},
++    {416, 103, COMBAT_RADIO},
++    {444, 104, COMBAT_RADIO},
++    {465, 105, COMBAT_RADIO},
++    {770, 522, COMBAT_SKIP},
++    {791, 533, COMBAT_SKIP},
++    {818, 523, COMBAT_SKIP},
++    {839, 523, COMBAT_SKIP},
++    {863, 547, COMBAT_SKIP},
++    {884, 529, COMBAT_SKIP},
++    {908, 528, COMBAT_SKIP},
++    {929, 528, COMBAT_SKIP},
++    {953, 554, COMBAT_SKIP},
++    {976, 529, COMBAT_SKIP},
++    {998, 523, COMBAT_SKIP},
++    {1019, 533, COMBAT_SKIP},
++    {1043, 522, COMBAT_SKIP},
++    {1064, 557, COMBAT_SKIP},
++    {1088, 535, COMBAT_SKIP},
++    {1109, 529, COMBAT_SKIP},
++    // The same orange frame surrounds tutorials in combat and exploration.
++    // The horizontal side rails stay fixed as the central frame grows.
++    {80, 541, COMBAT_TUTORIAL_LEFT},
++    {155, 541, COMBAT_TUTORIAL_LEFT},
++    {220, 541, COMBAT_TUTORIAL_LEFT},
++    {1700, 541, COMBAT_TUTORIAL_RIGHT},
++    {1765, 541, COMBAT_TUTORIAL_RIGHT},
++    {1840, 541, COMBAT_TUTORIAL_RIGHT},
++};
++
++enum { TUTORIAL_TOP=380, TUTORIAL_BOTTOM=702, TUTORIAL_CENTER=541 };
++
++// Require narrow bright borders at the same height on both sides of the text.
++static int tutorial_border(const uint8_t *left, const uint8_t *right, int rows,
++                           int row, int inside, int flipped) {
++    if (row<0 || row>=rows || row+inside<0 || row+inside>=rows) return 0;
++    int at=flipped?rows-1-row:row;
++    int inner=at+(flipped?-inside:inside);
++    left+=4*at;
++    right+=4*at;
++    return left[0]>170 && left[1]>170 && left[2]>170 &&
++           right[0]>170 && right[1]>170 && right[2]>170 &&
++           (int)left[1]-left[4*(inner-at)+1]>60 &&
++           (int)right[1]-right[4*(inner-at)+1]>60;
++}
++
++static int tutorial_frame_edges(const uint8_t *left, const uint8_t *right, int h,
++                                int y0, int rows, int flipped) {
++    int center=TUTORIAL_CENTER*h/1080-y0;
++    int inner=(8*h+540)/1080;
++    for (int top=inner; top<center-25*h/1080; top++) {
++        if (!tutorial_border(left,right,rows,top,inner,flipped)) continue;
++        for (int bottom=2*center-top-2; bottom<=2*center-top+2; bottom++)
++            if (tutorial_border(left,right,rows,bottom,-inner,flipped)) return 1;
++    }
++    return 0;
++}
+diff --git a/nxnative/dm/android/front_android.c b/nxnative/dm/android/front_android.c
+index 8edfc8c420aaa3b223696356c25be4272a99e854..0635ddd84e4f0ea906dfe3ec5b6362a83f5637a3 100644
+--- a/nxnative/dm/android/front_android.c
++++ b/nxnative/dm/android/front_android.c
+@@ -11,6 +11,7 @@
+ #include "dm_input.h"
+ #include "pad_slots.h"
+ #include "overlay_layout.h"
++#include "screen_tap.h"
+ #include "pixel_font.h"
+ #include "saves_android.h"
+ #include <math.h>
+@@ -146,11 +147,32 @@ static void go_background(void) { if (!atomic_load(&g_running) || atomic_exchang
+ static void go_foreground(void) { if (!atomic_load(&g_running) || !atomic_exchange(&g_bg, 0)) return; dm_gfx_suspend(0); hold_sync(); dm_focus_set(2); shake_sensor(1); }
+ void dm_perf_gpu_release(void);   // perf_android.c: the GPU's clock control back to its governor (DM_GPU_TURBO)
+ // The clock control goes back after go_background: its dm_gfx_suspend waits for the presents in progress, and one of them could otherwise set the GPU's power control again
+-static void on_pause(ANativeActivity *a) { (void)a; go_background(); dm_perf_gpu_release(); }
++static void on_pause(ANativeActivity *a) { (void)a; dm_story_touch_move(DM_STORY_MOVE_DEFAULT); go_background(); dm_perf_gpu_release(); }
+ // Back in front, the game is out of focus until the window has the input focus again (Android sends it after onResume): without this it stayed OutOfFocus for good,
+ // and Blasphemous 2's Unity, which asks for focus notifications, kept its title paused and ignored every press after a trip to another app. A window losing focus while in
+ // front (a system dialog, the notification shade) is OutOfFocus as on the Switch's HOME overlay
+-static void on_window_focus(ANativeActivity *a, int focused) { (void)a; if (atomic_load(&g_running) && !atomic_load(&g_bg)) dm_focus_set(focused ? 1 : 2); }
++static void hide_game_bars(ANativeActivity *a) {
++    if (!getenv("DM_ATTACK_TUTORIAL_TAP")) return;
++    JNIEnv *e = a->env;
++    if ((*e)->PushLocalFrame(e, 8) < 0) { (*e)->ExceptionClear(e); return; }
++    jclass cls = (*e)->GetObjectClass(e, a->clazz);
++    jmethodID get = (*e)->GetMethodID(e, cls, "getWindow", "()Landroid/view/Window;");
++    jobject window = get ? (*e)->CallObjectMethod(e, a->clazz, get) : NULL;
++    if (window) {
++        cls = (*e)->GetObjectClass(e, window);
++        get = (*e)->GetMethodID(e, cls, "getDecorView", "()Landroid/view/View;");
++        jobject view = get ? (*e)->CallObjectMethod(e, window, get) : NULL;
++        if (view) {
++            cls = (*e)->GetObjectClass(e, view);
++            jmethodID set = (*e)->GetMethodID(e, cls, "setSystemUiVisibility", "(I)V");
++            // Stable fullscreen layout, hide both bars, allow an edge swipe to reveal them.
++            if (set) (*e)->CallVoidMethod(e, view, set, 0x1706);
++        }
++    }
++    if ((*e)->ExceptionCheck(e)) (*e)->ExceptionClear(e);
++    (*e)->PopLocalFrame(e, NULL);
++}
++static void on_window_focus(ANativeActivity *a, int focused) { if (focused) hide_game_bars(a); if (atomic_load(&g_running) && !atomic_load(&g_bg)) dm_focus_set(focused ? 1 : 2); }
+ // A save manager's request, or a RomFS the app cannot read (romfs_readable), asked the app to end (ANativeActivity_onCreate): Activity.finish() when it is resumed, through JNI on the main thread.
+ // ANativeActivity_finish, from onCreate or from here, left the activity on the screen (Y700, Android 16), and porter's am start -W waited out its timeout
+ static int g_quit;
+@@ -597,6 +619,7 @@ static void menu_open(int hi) {
+     if (!atomic_load(&g_running) || atomic_exchange(&g_menu, 1)) return;
+     atomic_store(&g_menu_hi, hi); g_menu_ptr = -1;
+     if (atomic_load(&g_sv_st) != OVX_BUSY) atomic_store(&g_sv_st, OVX_IDLE);   // the last export's note goes (one still copying stays)
++    dm_story_touch_move(DM_STORY_MOVE_DEFAULT);
+     dm_input_set(0, 0, 0, 0, 0); dm_touch_set(NULL, 0); atomic_store(&g_touch_btn, 0);   // nothing stays pressed in the game
+     for (int i = 0; i < 16; i++) atomic_store(&g_press_t[i], 0);
+     for (int s = 0; s < 2; s++) { atomic_store(&g_stick_t[s], 0); for (int a = 0; a < 2; a++) atomic_store(&g_knob[s][a], 0); }
+@@ -1026,26 +1049,252 @@ int front_text_input(const char *title, const char *sub, const char *guide, cons
+ }
+ 
+ __attribute__((weak)) void dm_picture_rect(float r[4]);   // gfx_vk_present.c
++__attribute__((weak)) int dm_touch_shortcuts_mode(void) { return -1; }
++__attribute__((weak)) uint64_t dm_touch_target_anchors(void) { return 0; }
++__attribute__((weak)) int dm_touch_history_visible(void) { return 0; }
++
++static uint32_t screen_touch_action(float x, float y, float width, float height, const float pic[4]) {
++    uint32_t back=screen_button_at(x,y,width,height);
++    if (back) return back;
++    uint64_t anchors=dm_touch_target_anchors();
++    int gx,gy;
++    if (anchors && screen_game_point(x,y,width,height,pic,&gx,&gy))
++        return screen_target_at(anchors,gx,gy);
++    return 0;
++}
++static _Atomic int tutorial_touch;
++static _Atomic uint64_t screen_tap_mailbox;
++uint64_t dm_take_screen_tap(void) { return atomic_exchange(&screen_tap_mailbox, 0); }
++int dm_screen_pad_enabled(void) { return atomic_load(&g_set_overlay); }
++void dm_screen_button(uint64_t bit) {
++    extern void dm_touch_button(uint64_t bit);
++    if (!atomic_load(&g_bg) && dm_menu_state() < 0) dm_touch_button(bit);
++}
++
+ static void touch_event(AInputEvent *e) {
+     ANativeWindow *w = phone_window(); float W = w ? (float)ANativeWindow_getWidth(w) : 1, H = w ? (float)ANativeWindow_getHeight(w) : 1;
+     if (atomic_load(&g_tx_on)) { tx_touch(e, W, H); return; }   // the text entry's keys
+     if (atomic_load(&g_menu)) { if (atomic_load(&g_edit)) ed_touch(e, W, H); else if (atomic_load(&g_sp_on)) sp_touch(e, W, H); else menu_touch(e, W, H); return; }
+     int act = AMotionEvent_getAction(e) & AMOTION_EVENT_ACTION_MASK, ai = AMotionEvent_getAction(e) >> AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT;
+     size_t pc = AMotionEvent_getPointerCount(e);
++    // A gesture that starts on the switch belongs to it, even while the gamepad is visible.
++    enum { PAD_TOGGLE_CAPTURE = -1, MENU_CAPTURE = -2, AUTO_CAPTURE = -3, BATTLE_PAUSE_CAPTURE = -5 };
++    static screen_tap pad_toggle, side_action;
++    static int captured_pause_mode;
++    int touch_edition = atomic_load(&tutorial_touch);
++    int shortcuts=touch_edition && !atomic_load(&g_set_overlay);
++    int history=shortcuts && dm_touch_history_visible();
++    int shortcut_mode=shortcuts && !history?dm_touch_shortcuts_mode():-1;
++    extern int dm_touch_dialogue_auto_visible(void);
++    int auto_visible=shortcut_mode==DM_SHORTCUT_STORY && dm_touch_dialogue_auto_visible();
++    extern int dm_touch_battle_pause_visible(void);
++    int pause_mode=shortcut_mode==DM_SHORTCUT_BATTLE?dm_touch_battle_pause_visible():0;
++    extern void dm_touch_history_scroll(int32_t axis,unsigned ms);
++    extern void dm_history_scrub(unsigned position);
+     if (act == AMOTION_EVENT_ACTION_DOWN || act == AMOTION_EVENT_ACTION_POINTER_DOWN) {
+         int i = act == AMOTION_EVENT_ACTION_DOWN ? 0 : ai, id = AMotionEvent_getPointerId(e, (size_t)i) & 31;
+-        int c = ctl_at(AMotionEvent_getX(e, (size_t)i), AMotionEvent_getY(e, (size_t)i), W, H);
+-        g_ptr_ctl[id] = c + 1;
++        float x=AMotionEvent_getX(e,(size_t)i), y=AMotionEvent_getY(e,(size_t)i);
++        int toggle=touch_edition && screen_pad_contains(x,y,W,H);
++        int shortcut=(int)screen_shortcut_at(x,y,W,H,shortcut_mode);
++        int auto_hit=auto_visible && screen_shortcut_contains(SCREEN_AUTO_SLOT,x,y,W,H);
++        int pause_hit=pause_mode && screen_shortcut_contains(SCREEN_BATTLE_PAUSE_SLOT,x,y,W,H);
++        int c=toggle || shortcut || auto_hit || pause_hit ? -1 : ctl_at(x,y,W,H);
++        if (toggle) g_ptr_ctl[id]=PAD_TOGGLE_CAPTURE;
++        else if (shortcut==DM_BTN_PLUS) g_ptr_ctl[id]=MENU_CAPTURE;
++        else if (auto_hit) g_ptr_ctl[id]=AUTO_CAPTURE;
++        else if (pause_hit) {
++            g_ptr_ctl[id]=BATTLE_PAUSE_CAPTURE;
++            if (act==AMOTION_EVENT_ACTION_DOWN) captured_pause_mode=pause_mode;
++        }
++        else g_ptr_ctl[id]=shortcut?-shortcut:c+1;
+         if (c >= 0 && OV_CTLS[c].kind == OV_MENU) { atomic_store(&g_menu_t, mono_ns()); dm_haptics_android_tap(); menu_grab(id, &OV_CTLS[c], AMotionEvent_getX(e, (size_t)i), AMotionEvent_getY(e, (size_t)i), W, H); }
+         if (!atomic_exchange(&g_overlay, 1) && !atomic_load(&g_pads)) dm_haptics_android_device(-1);   // keep vibration on a used controller that is still attached
+     }
++    if (touch_edition && pc) {
++        int id=AMotionEvent_getPointerId(e,0)&31;
++        float x=AMotionEvent_getX(e,0), y=AMotionEvent_getY(e,0);
++        int auto_capture=g_ptr_ctl[id]==AUTO_CAPTURE, menu_capture=g_ptr_ctl[id]==MENU_CAPTURE;
++        int pause_capture=g_ptr_ctl[id]==BATTLE_PAUSE_CAPTURE;
++        if (auto_capture || menu_capture || pause_capture) {
++            int inside=auto_capture
++                ?auto_visible && screen_shortcut_contains(SCREEN_AUTO_SLOT,x,y,W,H)
++                :pause_capture
++                 ?pause_mode && pause_mode==captured_pause_mode &&
++                  screen_shortcut_contains(SCREEN_BATTLE_PAUSE_SLOT,x,y,W,H)
++                 :screen_shortcut_at(x,y,W,H,shortcut_mode)==DM_BTN_PLUS;
++            if (screen_tap_update(&side_action,act==AMOTION_EVENT_ACTION_DOWN,
++                                  act==AMOTION_EVENT_ACTION_UP,pc!=1 || !inside ||
++                                  act==AMOTION_EVENT_ACTION_CANCEL,mono_ns(),x,y,H*.015f)) {
++                dm_touch_history_scroll(0,0);
++                if (auto_capture) dm_story_dialogue_toggle_auto();
++                else if (pause_capture) dm_battle_pause_request(pause_mode);
++                else dm_screen_button(DM_BTN_PLUS);
++                if (!pause_capture) LOG("[input] %s shortcut",auto_capture?"auto-play":"game system menu");
++            }
++        }
++        int captured=g_ptr_ctl[id]==PAD_TOGGLE_CAPTURE;
++        int cancel=!captured || pc!=1 || act==AMOTION_EVENT_ACTION_CANCEL || !screen_pad_contains(x,y,W,H);
++        if (screen_tap_update(&pad_toggle, captured && act==AMOTION_EVENT_ACTION_DOWN,
++                              act==AMOTION_EVENT_ACTION_UP, cancel, mono_ns(), x, y, H*.015f)) {
++            int full=!atomic_load(&g_set_overlay);
++            atomic_store(&g_set_overlay,full);
++            atomic_store(&g_overlay,1);
++            atomic_store(&screen_tap_mailbox,0);
++            dm_touch_history_scroll(0,0);
++            settings_save();
++            LOG("[input] full Switch controls %s", full?"on":"off");
++        }
++    }
+     uint64_t btn = 0; int32_t lx = 0, ly = 0, rx = 0, ry = 0; float kn[2][2] = {{0, 0}, {0, 0}}; int open = 0, held[2] = {0, 0};
+     dm_touch t[16]; int n = 0;
+     float pic[4] = {0, 0, 1, 1}; if (dm_picture_rect) dm_picture_rect(pic); if (pic[2] <= 0 || pic[3] <= 0) pic[2] = pic[3] = 1;   // gfx_vk_present.c: the picture inside the window
++    int suppress_primary_touch = 0, primary=-1;
++    int story_move=DM_STORY_MOVE_DEFAULT;
++    size_t game_count=0;
++    for (size_t i=0;i<pc;i++) {
++        int id=AMotionEvent_getPointerId(e,i)&31;
++        if (g_ptr_ctl[id]<PAD_TOGGLE_CAPTURE) continue;
++        if (!game_count++) primary=(int)i;
++    }
++    enum { CAMERA_BATTLE=1, CAMERA_CHART };
++    static screen_camera_gesture camera;
++    static float chart_span;
++    static int camera_captured, camera_ended;
++    if (act==AMOTION_EVENT_ACTION_DOWN) camera_captured=camera_ended=0;
++    if (touch_edition && !atomic_load(&g_set_overlay) && primary>=0) {
++        static screen_tap tap;
++        int id=AMotionEvent_getPointerId(e,primary)&31;
++        int single_down=act==AMOTION_EVENT_ACTION_DOWN || (act==AMOTION_EVENT_ACTION_POINTER_DOWN && ai==primary);
++        int single_up=act==AMOTION_EVENT_ACTION_UP || (act==AMOTION_EVENT_ACTION_POINTER_UP && ai==primary);
++        int cancel=game_count!=1 || act==AMOTION_EVENT_ACTION_CANCEL || g_ptr_ctl[id]!=0;
++        static int dragging, history_dragging, history_scrubbing;
++        static screen_history_drag history_drag;
++        static uint32_t touch_button;
++        float px=AMotionEvent_getX(e,primary), py=AMotionEvent_getY(e,primary);
++        int64_t now = mono_ns();
++        extern int dm_battle_camera_active(void);
++        int second_down=act==AMOTION_EVENT_ACTION_POINTER_DOWN && pc==2 && game_count==2;
++        int battle_camera=(second_down || camera_captured==CAMERA_BATTLE) && dm_battle_camera_active();
++        int chart_camera=(second_down || camera_captured==CAMERA_CHART) && !history && dm_story_chart_hints();
++        if (second_down && (battle_camera || chart_camera) && !camera_captured) {
++            int other=AMotionEvent_getPointerId(e,1)&31, gx, gy;
++            float qx=AMotionEvent_getX(e,1), qy=AMotionEvent_getY(e,1);
++            if (g_ptr_ctl[id]==0 && g_ptr_ctl[other]==0 && !touch_button &&
++                !screen_back_contains(qx,qy,W,H) &&
++                screen_game_point(px,py,W,H,pic,&gx,&gy) && screen_game_point(qx,qy,W,H,pic,&gx,&gy)) {
++                camera_captured=battle_camera?CAMERA_BATTLE:CAMERA_CHART;
++            }
++        }
++        if (camera_captured) {
++            int active=camera_captured==CAMERA_BATTLE?battle_camera:chart_camera;
++            if (!camera_ended && (!active || pc!=2 || act==AMOTION_EVENT_ACTION_POINTER_UP || act==AMOTION_EVENT_ACTION_CANCEL)) {
++                camera_ended=1;
++                if (camera_captured==CAMERA_BATTLE) dm_touch_zoom_step(0);
++            }
++            if (!camera_ended && (second_down || act==AMOTION_EVENT_ACTION_MOVE)) {
++                float qx=AMotionEvent_getX(e,1),qy=AMotionEvent_getY(e,1);
++                if (camera_captured==CAMERA_BATTLE) {
++                    float sx,sy;
++                    int zoom=screen_camera_update(&camera,second_down,H,px,py,qx,qy,&sx,&sy);
++                    rx=(int32_t)(sx*DM_STICK_MAX);
++                    ry=(int32_t)(sy*DM_STICK_MAX);
++                    if (zoom) dm_touch_zoom_step(zoom);
++                } else {
++                    float span=hypotf(qx-px,qy-py);
++                    if (second_down) chart_span=span;
++                    else if (fabsf(span-chart_span)>=H*.01f) {
++                        dm_story_chart_zoom((int)((span-chart_span)*10000.f/H));
++                        chart_span=span;
++                    }
++                }
++            }
++        }
++        if (single_down) {
++            touch_button = cancel ? 0 : screen_touch_action(px,py,W,H,pic);
++            dragging = !cancel && !touch_button;
++            history_dragging=dragging && history;
++            history_scrubbing=0;
++            if (history_dragging) {
++                int gx,gy;
++                history_scrubbing=screen_game_point(px,py,W,H,pic,&gx,&gy) &&
++                                  screen_history_track_at(gx,gy);
++                screen_history_speed(&history_drag,1,py,H,now);
++                dm_touch_history_scroll(0,0);
++            }
++        }
++        suppress_primary_touch = touch_button != 0;
++        cancel|=camera_captured;
++        if (history_scrubbing) {
++            suppress_primary_touch=1;
++            if (!cancel && history && (single_down || single_up || act==AMOTION_EVENT_ACTION_MOVE))
++                dm_history_scrub(screen_history_track_position(py,H,pic));
++            if (cancel || single_up || !history)
++                history_scrubbing=history_dragging=dragging=0;
++            cancel=1; // This gesture belongs to the track, including its release.
++        }
++        if (history_dragging && !history_scrubbing) {
++            suppress_primary_touch=1;
++            if (cancel || !history) {
++                dm_touch_history_scroll(0,0);
++                history_dragging=dragging=0;
++            } else if (single_up || act==AMOTION_EVENT_ACTION_MOVE) {
++                float velocity=single_up && now-history_drag.last_ns<70000000
++                    ? history_drag.velocity : screen_history_speed(&history_drag,0,py,H,now);
++                float strength=fminf(fabsf(velocity)/1.3f,1.f);
++                unsigned ms=single_up?(unsigned)(fmaxf(0,strength-.30f)*780):90;
++                dm_touch_history_scroll((int32_t)(copysignf(strength,velocity)*DM_STICK_MAX),ms);
++                if (single_up) history_dragging=0;
++            }
++        }
++        if (cancel || single_up) dragging=0;
++        if (dragging && !history_dragging && act==AMOTION_EVENT_ACTION_MOVE) {
++            float dx=(px-tap.x)/(H*.095f);
++            float dy=(tap.y-py)/(H*.095f);
++            float len = sqrtf(dx*dx + dy*dy);
++            if (len > 0.18f) {
++                lx = (int32_t)(DM_STICK_MAX * dx / fmaxf(1, len));
++                ly = (int32_t)(DM_STICK_MAX * dy / fmaxf(1, len));
++                int gx,gy;
++                if (shortcut_mode==DM_SHORTCUT_STORY && screen_game_point(tap.x,tap.y,W,H,pic,&gx,&gy)) {
++                    story_move=fabsf(px-tap.x)>=H*.18f && fabsf(dx)>=fabsf(dy)
++                        ? DM_STORY_MOVE_RUN : DM_STORY_MOVE_WALK;
++                    if (dm_story_cloud_move_uses_right()) {
++                        rx=lx;
++                        ry=ly;
++                        lx=ly=0;
++                    }
++                }
++            }
++        }
++        if (screen_tap_update(&tap,single_down,single_up,cancel,now,px,py,H*.015f)) {
++            int gx, gy;
++            if (touch_button) {
++                if (screen_touch_action(px,py,W,H,pic)==touch_button) {
++                    if (touch_button==SCREEN_TAP_BACK)
++                        atomic_store(&screen_tap_mailbox, ((uint64_t)(now / 1000000) << 32) | touch_button);
++                    else {
++                        dm_screen_button(touch_button);
++                        LOG("[battle touch] %s target",touch_button==DM_BTN_L?"previous":"next");
++                    }
++                }
++            } else if (screen_game_point(px, py, W, H, pic, &gx, &gy)) {
++                atomic_store(&screen_tap_mailbox, ((uint64_t)(now / 1000000) << 32) |
++                             ((uint32_t)gx << 16) | (uint32_t)gy);
++            }
++        }
++    }
+     for (size_t i = 0; i < pc; i++) {
+         int id = AMotionEvent_getPointerId(e, i) & 31;
+         int lifted = act == AMOTION_EVENT_ACTION_UP || act == AMOTION_EVENT_ACTION_CANCEL || (act == AMOTION_EVENT_ACTION_POINTER_UP && (int)i == ai);
+         float x = AMotionEvent_getX(e, i), y = AMotionEvent_getY(e, i);
++        if (g_ptr_ctl[id]<0) {
++            if (lifted) g_ptr_ctl[id]=0;
++            else if (shortcut_mode>=0 && g_ptr_ctl[id]<AUTO_CAPTURE && g_ptr_ctl[id]!=BATTLE_PAUSE_CAPTURE) {
++                uint32_t shortcut=(uint32_t)-g_ptr_ctl[id];
++                if (screen_shortcut_at(x,y,W,H,shortcut_mode)==shortcut) btn|=shortcut;
++            }
++            continue;
++        }
+         int c = g_ptr_ctl[id] - 1;
+         if (lifted) {
+             if (c >= 0 && OV_CTLS[c].kind == OV_MENU) {   // a tap opens the menu; a drag leaves the button where it is
+@@ -1056,7 +1305,7 @@ static void touch_event(AInputEvent *e) {
+             }
+             g_ptr_ctl[id] = 0; continue;
+         }
+-        if (c < 0) { if (n < 16) { t[n].id = (uint32_t)id & 15; t[n].x = (x / W - pic[0]) / pic[2]; t[n].y = (y / H - pic[1]) / pic[3]; n++; } continue; }   // relative to the game's picture
++        if (c < 0) { if (camera_captured || (suppress_primary_touch && (int)i==primary)) continue; if (n < 16) { t[n].id = (uint32_t)id & 15; t[n].x = (x / W - pic[0]) / pic[2]; t[n].y = (y / H - pic[1]) / pic[3]; n++; } continue; }   // relative to the game's picture
+         const ov_ctl *k = &OV_CTLS[c];
+         if (k->kind == OV_MENU) { if (id == g_drag.id) menu_drag(k, x, y, W, H); continue; }
+         float b[4]; ov_box(k, W, H, b);
+@@ -1073,6 +1322,7 @@ static void touch_event(AInputEvent *e) {
+             if (k->kind == OV_STICK_L) { lx = sx; ly = sy; } else { rx = sx; ry = sy; }
+         }
+     }
++    dm_story_touch_move(story_move);
+     uint64_t previous = atomic_exchange(&g_touch_btn, btn);
+     uint64_t down = btn & ~previous, up = previous & ~btn; int64_t now = mono_ns();
+     for (int b = 0; b < 16; b++) { if (down >> b & 1) atomic_store(&g_press_t[b], now); else if (up >> b & 1) atomic_store(&g_press_t[b], 0); }
+@@ -1404,6 +1654,7 @@ __attribute__((visibility("default"))) void ANativeActivity_onCreate(ANativeActi
+     snprintf(p, sizeof p, "%s/temp", act->internalDataPath); mkdir(p, 0700); setenv("DM_TEMP", p, 0);
+     snprintf(p, sizeof p, "%s/shaders.dmsv", g_root); setenv("DM_VK_SHADERS", p, 0);
+     snprintf(p, sizeof p, "%s/env.txt", g_root); env_file(p);
++    atomic_store(&tutorial_touch, getenv("DM_ATTACK_TUTORIAL_TAP") != NULL);
+     { const char *e = getenv("DM_MENU_BUTTON"); if (e && *e && !atoi(e)) { atomic_store(&g_menu_btn, 0); LOG("[overlay] DM_MENU_BUTTON=0: no menu button (Back opens the menu)"); } }
+ #ifdef DM_RELEASE
+     unsetenv("DM_CTL");   // a release build takes no remote key presses (the control file is a development tool)
+diff --git a/nxnative/dm/android/gfx_vk_present.c b/nxnative/dm/android/gfx_vk_present.c
+index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829350a79d6 100644
+--- a/nxnative/dm/android/gfx_vk_present.c
++++ b/nxnative/dm/android/gfx_vk_present.c
+@@ -1,3 +1,5 @@
++#include "screen_tap.h"
++#include "target_hint_signature.h"
+ // Android port, Vulkan backend: presentation (see gfx_vk.h).
+ // With a window (the app's ANativeWindow, dm_front_window): the game's swap chain texture is scaled into a Vulkan swapchain image (aspect kept, black borders) and
+ // presented with FIFO (vsync) pacing. Headless (dmhost from adb shell): frames are counted, and DM_VK_SHOT=n1,n2,... writes those presented frames as PPM files to
+@@ -216,7 +218,26 @@ static void barrier(VkCommandBuffer cb, VkImage img, VkImageLayout from, VkImage
+ // counter's characters (OV_FPS_CHARS, gh rows: one cell each), from which the counter is put together on every present, so a changing number needs no upload.
+ // With a theme in the APK (overlay_theme.c), the gamepad is its sprites instead: an atlas per layout in a texture of its own (g_tt), uploaded once, every
+ // control drawn from it on each present; the procedural layer is then only the menu's panel, the dimming and the counter.
+-enum { SP_DISC = OV_N, SP_BLACK, SP_WHITE, SP_ACCENT, SP_N };   // (black, white, accent: solid blocks, the dimming and the layout editor's frames)
++enum { SP_DISC = OV_N, SP_BLACK, SP_WHITE, SP_ACCENT, SP_N };
++enum { SHORTCUT_W=76, SHORTCUT_H=22, SHORTCUT_COLUMNS=4,
++       SHORTCUT_EXTRA_Y=DM_SHORTCUT_MODES*2*SHORTCUT_H,
++       SHORTCUT_ATLAS_HEIGHT=SHORTCUT_EXTRA_Y+3*SHORTCUT_H };   // (black, white, accent: solid blocks, the dimming and the layout editor's frames)
++enum { TOUCH_GUIDE_FIRST=5, TOUCH_GUIDE_COUNT=7, TOUCH_GUIDE_W=480, TOUCH_GUIDE_H=270 };
++
++static unsigned touch_guide_columns(unsigned width) {
++    static int enabled=-1;
++    if (enabled<0) enabled=getenv("DM_ATTACK_TUTORIAL_TAP")!=NULL;
++    if (!enabled) return 0;
++    unsigned columns=width/TOUCH_GUIDE_W;
++    return columns>TOUCH_GUIDE_COUNT?TOUCH_GUIDE_COUNT:columns;
++}
++
++static unsigned overlay_extra_rows(unsigned width) {
++    unsigned columns=touch_guide_columns(width);
++    return SHORTCUT_ATLAS_HEIGHT+
++           (columns?(TOUCH_GUIDE_COUNT+columns-1)/columns*TOUCH_GUIDE_H:0);
++}
++
+ #define OV_FPS_CHARS "0123456789 FPS-CBATO"   // (the temperature rows: "SOC 52C", "BAT 38C")
+ static struct { VkImage img; VkDeviceMemory mem; VkImageView view; VkSampler samp; VkDescriptorSetLayout dsl; VkPipelineLayout layout; VkDescriptorPool pool; VkDescriptorSet set;
+                 VkPipeline pipe; VkFormat pfmt; uint32_t w, h, sh, pw, ph, gh, gs; VkBuffer up; VkDeviceMemory upm; uint8_t *px; int uploaded, panel, lay, cver; float sp[SP_N][4];
+@@ -548,7 +569,7 @@ static void ov_raster(uint8_t *px, uint32_t w, uint32_t h, uint32_t sh) {
+ typedef struct { float pos[4], uv[4], alpha; } ov_quad;
+ static void ov_draw(VkCommandBuffer cb, const ov_quad *q) { vkCmdPushConstants(cb, g_ov.layout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof *q, q); vkCmdDraw(cb, 6, 1, 0, 0); }
+ static void ov_rect(VkCommandBuffer cb, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, float alpha) {   // screen pixels, texels
+-    float W = (float)g_sext.width, H = (float)g_sext.height, tw = (float)g_ov.w, th = (float)(g_ov.h + g_ov.sh + g_ov.ph + g_ov.gh);
++    float W = (float)g_sext.width, H = (float)g_sext.height, tw = (float)g_ov.w, th = (float)(g_ov.h + g_ov.sh + g_ov.ph + g_ov.gh + overlay_extra_rows(g_ov.w));
+     ov_quad q = {{x0 / W * 2 - 1, y0 / H * 2 - 1, x1 / W * 2 - 1, y1 / H * 2 - 1}, {u0 / tw, v0 / th, u1 / tw, v1 / th}, alpha}; ov_draw(cb, &q);
+ }
+ static void ov_sprite(VkCommandBuffer cb, int i, float sx, float sy, float r, float alpha) {   // sprite i centred on screen pixel (sx, sy), r screen pixels in half width
+@@ -572,10 +593,248 @@ static float ov_fps_cell(void) {   // a character cell's width in texels: the wi
+     if (!adv) for (const char *c = OV_FPS_CHARS; *c; c++) { char one[2] = {*c, 0}; int a = pf_width(dm_overlay_font(), one); if (a > adv) adv = a; }
+     return (float)adv * g_ov.gs + 2;
+ }
++static _Atomic int new_game_dialog, shortcut_mode_drawn=-1;
++static _Atomic int dialogue_auto_drawn;
++static _Atomic int battle_pause_drawn;
++int dm_touch_dialogue_auto_visible(void) {
++    return atomic_load(&dialogue_auto_drawn) && dm_story_dialogue_auto()>=0;
++}
++int dm_touch_battle_pause_visible(void) {
++    int drawn=atomic_load(&battle_pause_drawn);
++    return drawn==dm_battle_pause_mode()?drawn:0;
++}
++static int shortcut_atlas_ready;
++static _Atomic uint64_t target_anchors_drawn;
++static _Atomic int history_visible;
++int dm_touch_history_visible(void) { return atomic_load(&history_visible); }
++static void history_show(int shown) {
++    if (!shown && atomic_exchange(&history_visible,0)) {
++        extern void dm_touch_history_scroll(int32_t axis,unsigned ms);
++        dm_touch_history_scroll(0,0);
++    } else if (shown) {
++        atomic_store(&history_visible,1);
++    }
++}
++uint64_t dm_touch_target_anchors(void) { return atomic_load(&target_anchors_drawn); }
++static struct {
++    VkBuffer buffer;
++    VkDeviceMemory memory;
++    VkFence pending;
++    uint8_t *mapped;
++    int w,h,x0,y0,width,rows,flipped,read_target;
++    int history_x,history_y,history_width,history_rows,red;
++    uint64_t next_scan, anchors;
++} g_target;
++int dm_touch_shortcuts_mode(void) {
++    return atomic_load(&new_game_dialog)?-1:atomic_load(&shortcut_mode_drawn);
++}
++enum { NEW_TEXT_WIDTH = 136, NEW_BUTTON_TEXT = 38, NEW_ATLAS_WIDTH = NEW_TEXT_WIDTH + 2 * NEW_BUTTON_TEXT };
++
++static int shortcut_atlas_y(void) { return g_ov.h+g_ov.sh+g_ov.ph+g_ov.gh; }
++
++static void ov_bake_shortcut(ov_canvas *cv,int x,int y,const char *label) {
++    const uint8_t border[]={125,181,191,230}, background[]={23,36,44,255};
++    cv_rrect(cv,x,y,x+SHORTCUT_W,y+SHORTCUT_H,5,border);
++    cv_rrect(cv,x+1,y+1,x+SHORTCUT_W-1,y+SHORTCUT_H-1,4,background);
++    cv_text(cv,x+(SHORTCUT_W-cv_text_w(label,1))/2,y+SHORTCUT_H*.5f,label,1,C_WHITE);
++}
++
++static void ov_bake_shortcuts(void) {
++    shortcut_atlas_ready=g_ov.w>=SHORTCUT_COLUMNS*SHORTCUT_W;
++    if (!shortcut_atlas_ready) return;
++    ov_canvas cv={g_ov.px,g_ov.w,0,shortcut_atlas_y(),g_ov.w,SHORTCUT_ATLAS_HEIGHT};
++    for (int mode=0;mode<DM_SHORTCUT_MODES;mode++) {
++        for (int i=0;i<SCREEN_SHORTCUT_COUNT;i++) {
++            const char *label=screen_shortcut_label(i,mode);
++            if (!label) continue;
++            int x=(i%SHORTCUT_COLUMNS)*SHORTCUT_W, y=(2*mode+i/SHORTCUT_COLUMNS)*SHORTCUT_H;
++            ov_bake_shortcut(&cv,x,y,label);
++        }
++    }
++    ov_bake_shortcut(&cv,0,SHORTCUT_EXTRA_Y,"返回");
++    ov_bake_shortcut(&cv,SHORTCUT_W,SHORTCUT_EXTRA_Y,"上一目标");
++    ov_bake_shortcut(&cv,2*SHORTCUT_W,SHORTCUT_EXTRA_Y,"下一目标");
++    ov_bake_shortcut(&cv,3*SHORTCUT_W,SHORTCUT_EXTRA_Y,"帮助");
++    ov_bake_shortcut(&cv,0,SHORTCUT_EXTRA_Y+SHORTCUT_H,"跳转");
++    ov_bake_shortcut(&cv,SHORTCUT_W,SHORTCUT_EXTRA_Y+SHORTCUT_H,"自动播放");
++    ov_bake_shortcut(&cv,2*SHORTCUT_W,SHORTCUT_EXTRA_Y+SHORTCUT_H,"自动播放中");
++    ov_bake_shortcut(&cv,3*SHORTCUT_W,SHORTCUT_EXTRA_Y+SHORTCUT_H,"暂停战斗");
++    ov_bake_shortcut(&cv,0,SHORTCUT_EXTRA_Y+2*SHORTCUT_H,"继续战斗");
++    ov_bake_shortcut(&cv,SHORTCUT_W,SHORTCUT_EXTRA_Y+2*SHORTCUT_H,"轻点继续");
++    ov_bake_shortcut(&cv,2*SHORTCUT_W,SHORTCUT_EXTRA_Y+2*SHORTCUT_H,"系统菜单");
++}
++
++static void ov_draw_extra(VkCommandBuffer cb,int i,float x0,float y0,float x1,float y1) {
++    float u=(i%SHORTCUT_COLUMNS)*SHORTCUT_W;
++    float v=shortcut_atlas_y()+SHORTCUT_EXTRA_Y+(i/SHORTCUT_COLUMNS)*SHORTCUT_H;
++    ov_rect(cb,x0,y0,x1,y1,u,v,u+SHORTCUT_W,v+SHORTCUT_H,1);
++}
++
++// Touch Edition instructions for the original controller and startup pages.
++static const struct { const char *title; const char *rows[5][2]; } touch_guide[] = {
++    {"触屏基本操作",{
++        {"直接点选","轻点菜单或列表中的项目。"},
++        {"推进对白","对话时轻点画面，阅读下一句。"},
++        {"退回","点右下角的返回，退出当前页面。"},
++        {"原版手柄","点右上角手柄图标，显示完整手柄。"},
++        {"阅读说明书","点画面左侧或右侧翻页。"},
++    }},
++    {"追忆篇",{
++        {"移动","向左或向右拖动，控制角色移动。"},
++        {"推进对白","轻点画面继续当前对白。"},
++        {"思考云图","点右侧思考云图，打开关键词。"},
++        {"故事与回看","用故事导图查看进度，用对话履历回看。"},
++        {"快进","按住切词／快进，松手结束。"},
++    }},
++    {"崩坏篇",{
++        {"地图与兵装","点战场定位，点列表选择行动或兵装。"},
++        {"瞄准","点目标预览，再点当前目标确认。"},
++        {"镜头","双指张开或捏合缩放，同向拖动调视角。"},
++        {"战斗指令","左侧可暂停战斗，右侧可打开系统菜单。"},
++        {"通讯记录","拖金色进度条定位，点有配音的台词重播。"},
++    }},
++    {"开始游戏与存读档",{
++        {"开始新游戏","点 NEW GAME，再点确认。"},
++        {"继续游戏","点 LOAD GAME，再点要读取的存档。"},
++        {"游戏中保存","点系统菜单，再点保存。"},
++        {"游戏中读取","点系统菜单，再点读取和要读的存档。"},
++        {"灰色项目","当前阶段不可用时，项目会显示为灰色。"},
++    }},
++    {"系统菜单",{
++        {"暂停","点画面侧边的系统菜单。"},
++        {"选项","点设置项目，点滑条或开关调整。"},
++        {"保存和读取","点亮起的项目，按游戏提示操作。"},
++        {"重新挑战","点重新挑战，再点确认框中的选项。"},
++        {"回到游戏","点右下角返回。"},
++    }},
++    {"游戏选项",{
++        {"音量","轻点滑条调整背景音乐、效果音或配音。"},
++        {"对白","可调整显示速度、翻页间隔和自动播放。"},
++        {"镜头缩放","可设置双指缩放的速度与远近限制。"},
++        {"自动保存","切换自动保存前，确认当前选项。"},
++        {"恢复默认设置","选择此项后，游戏会要求再次确认。"},
++    }},
++    {"选择篇章",{
++        {"追忆篇","点这一行，查看剧情与探索说明。"},
++        {"崩坏篇","点这一行，查看战斗触屏说明。"},
++        {"探明篇","点这一行，查看事件档案与秘密文件说明。"},
++    }},
++};
++_Static_assert(sizeof touch_guide / sizeof *touch_guide == TOUCH_GUIDE_COUNT,"guide page count");
++
++static void ov_bake_touch_guide(void) {
++    unsigned columns=touch_guide_columns(g_ov.w);
++    if (!columns) return;
++    static const uint8_t paper[]={244,243,236,255}, header[]={28,41,47,255};
++    static const uint8_t ink[]={22,34,37,255}, accent[]={39,90,100,255}, rule[]={202,208,202,255};
++    for (unsigned i=0;i<TOUCH_GUIDE_COUNT;i++) {
++        unsigned y=shortcut_atlas_y()+SHORTCUT_ATLAS_HEIGHT+i/columns*TOUCH_GUIDE_H;
++        ov_canvas page={g_ov.px,g_ov.w,i%columns*TOUCH_GUIDE_W,y,TOUCH_GUIDE_W,TOUCH_GUIDE_H};
++        cv_rrect(&page,0,0,TOUCH_GUIDE_W,TOUCH_GUIDE_H,0,paper);
++        cv_rrect(&page,0,0,TOUCH_GUIDE_W,47,0,header);
++        cv_text(&page,24,24,touch_guide[i].title,2,C_WHITE);
++        for (int row=0;row<5 && touch_guide[i].rows[row][0];row++) {
++            int line=67+row*32;
++            cv_text(&page,24,line,touch_guide[i].rows[row][0],1,accent);
++            cv_text(&page,131,line,touch_guide[i].rows[row][1],1,ink);
++            cv_rrect(&page,24,line+15,456,line+16,0,rule);
++        }
++        cv_text(&page,24,239,"上一页",1,accent);
++        cv_text(&page,410,239,"下一页",1,accent);
++        char page_no[24];
++        snprintf(page_no,sizeof page_no,"目录  %02u",TOUCH_GUIDE_FIRST+i+1);
++        cv_text(&page,(TOUCH_GUIDE_W-cv_text_w(page_no,1))/2,239,page_no,1,accent);
++    }
++}
++
++static int ov_touch_guide(VkCommandBuffer cb,int dx,int dy,int dw,int dh) {
++    extern int dm_manual_touch_page(void);
++    int page=dm_manual_touch_page()-TOUCH_GUIDE_FIRST;
++    unsigned columns=touch_guide_columns(g_ov.w);
++    if (!columns || page<0 || page>=TOUCH_GUIDE_COUNT) return 0;
++    unsigned u=(unsigned)page%columns*TOUCH_GUIDE_W;
++    unsigned v=shortcut_atlas_y()+SHORTCUT_ATLAS_HEIGHT+(unsigned)page/columns*TOUCH_GUIDE_H;
++    ov_rect(cb,dx,dy,dx+dw,dy+dh,u,v,u+TOUCH_GUIDE_W,v+TOUCH_GUIDE_H,1);
++    return 1;
++}
++
+ static void ov_fps_glyphs(void) {   // the characters into the rows under the panel
+     ov_canvas cv = {g_ov.px, g_ov.w, 0, g_ov.h + g_ov.sh + g_ov.ph, g_ov.w, g_ov.gh};
+     int n = (int)strlen(OV_FPS_CHARS);   // white, then the same characters in red (a temperature too hot: ov_fps) after them
+     for (int i = 0; i < 2 * n; i++) { char one[2] = {OV_FPS_CHARS[i % n], 0}; cv_text(&cv, i * ov_fps_cell() + 1 + g_ov.gs * 0.5f, g_ov.gh / 2.0f, one, (int)g_ov.gs, i < n ? C_WHITE : C_HOT); }
++    if (g_ov.w >= NEW_ATLAS_WIDTH + 24 + 2*n*ov_fps_cell()) {
++        const char *labels[] = {"确定开始新游戏吗？", "返回", "开始"};
++        const int widths[] = {NEW_TEXT_WIDTH, NEW_BUTTON_TEXT, NEW_BUTTON_TEXT};
++        int x = g_ov.w - 24 - NEW_ATLAS_WIDTH;
++        for (int i = 0; i < 3; i++) {
++            cv_text(&cv, x + (widths[i] - cv_text_w(labels[i],1)) / 2, 10, labels[i], 1, C_WHITE);
++            x += widths[i];
++        }
++    }
++
++}
++extern int dm_screen_pad_enabled(void);
++static void ov_pad_switch(VkCommandBuffer cb, int enabled) {
++    float r[4], w=g_sext.width, h=g_sext.height;
++    screen_pad_rect(w,h,r);
++    float bx=g_ov.sp[SP_BLACK][0], by=g_ov.sp[SP_BLACK][1];
++    float wx=g_ov.sp[SP_WHITE][0], wy=g_ov.sp[SP_WHITE][1];
++    ov_rect(cb,r[0],r[1],r[2],r[3],wx-1,wy-1,wx+1,wy+1,enabled?.95f:.52f);
++    ov_rect(cb,r[0]+3,r[1]+3,r[2]-3,r[3]-3,bx-1,by-1,bx+1,by+1,.90f);
++    float width=r[2]-r[0], y=(r[1]+r[3])*.5f, x=r[0]+width*.31f, u=h*.008f;
++    ov_rect(cb,x-3*u,y-u,x+3*u,y+u,wx-1,wy-1,wx+1,wy+1,.95f);
++    ov_rect(cb,x-u,y-3*u,x+u,y+3*u,wx-1,wy-1,wx+1,wy+1,.95f);
++    for (int i=0;i<4;i++)
++        ov_sprite(cb,SP_DISC,r[0]+width*.72f+(i==0?-2.6f:i==1?2.6f:0)*u,
++                  y+(i==2?-2.6f:i==3?2.6f:0)*u,.85f*u,.95f);
++}
++static int ov_shortcuts(VkCommandBuffer cb,int *pause_drawn) {
++    if (!shortcut_atlas_ready) { atomic_store(&shortcut_mode_drawn,-1); return 0; }
++    extern int dm_game_shortcut_mode(void);
++    int mode=dm_touch_history_visible()?DM_SHORTCUT_DEFAULT:dm_game_shortcut_mode();
++    for (int i=0;i<SCREEN_SHORTCUT_COUNT;i++) {
++        if (!screen_shortcut_label(i,mode)) continue;
++        float rect[4];
++        float u=(i%SHORTCUT_COLUMNS)*SHORTCUT_W;
++        float v=shortcut_atlas_y()+(2*mode+i/SHORTCUT_COLUMNS)*SHORTCUT_H;
++        screen_shortcut_rect(i,g_sext.width,g_sext.height,rect);
++        ov_rect(cb,rect[0],rect[1],rect[2],rect[3],u,v,u+SHORTCUT_W,v+SHORTCUT_H,1);
++    }
++    int auto_play=mode==DM_SHORTCUT_STORY && !dm_story_chart_hints()
++        ?dm_story_dialogue_auto():-1;
++    if (auto_play>=0) {
++        float rect[4];
++        screen_shortcut_rect(SCREEN_AUTO_SLOT,g_sext.width,g_sext.height,rect);
++        ov_draw_extra(cb,5+auto_play,rect[0],rect[1],rect[2],rect[3]);
++    }
++    int pause=mode==DM_SHORTCUT_BATTLE?dm_battle_pause_mode():0;
++    if (pause) {
++        float rect[4];
++        screen_shortcut_rect(SCREEN_BATTLE_PAUSE_SLOT,g_sext.width,g_sext.height,rect);
++        ov_draw_extra(cb,6+pause,rect[0],rect[1],rect[2],rect[3]);
++        *pause_drawn=pause;
++    }
++    atomic_store(&shortcut_mode_drawn,mode);
++    return auto_play>=0;
++}
++
++static void ov_new_game_dialog(VkCommandBuffer cb, float dx, float dy, float dw, float dh) {
++    float sx=dw/1920, sy=dh/1080;
++    float bx=g_ov.sp[SP_BLACK][0], by=g_ov.sp[SP_BLACK][1];
++    ov_rect(cb,0,0,g_sext.width,g_sext.height,bx-1,by-1,bx+1,by+1,.57f);
++    ov_rect(cb,dx+545*sx,dy+395*sy,dx+1375*sx,dy+705*sy,bx-1,by-1,bx+1,by+1,.93f);
++    float wx=g_ov.sp[SP_WHITE][0], wy=g_ov.sp[SP_WHITE][1];
++    ov_rect(cb,dx+545*sx,dy+395*sy,dx+1375*sx,dy+400*sy,wx-1,wy-1,wx+1,wy+1,.85f);
++    float gy=g_ov.h+g_ov.sh+g_ov.ph, u=g_ov.w-24-NEW_ATLAS_WIDTH;
++    ov_rect(cb,dx+690*sx,dy+451*sy,dx+1230*sx,dy+530*sy,u,gy,u+NEW_TEXT_WIDTH,gy+20,1);
++    int left[]={SCREEN_NEW_BACK_LEFT,SCREEN_NEW_START_LEFT};
++    int right[]={SCREEN_NEW_BACK_RIGHT,SCREEN_NEW_START_RIGHT};
++    for (int i=0;i<2;i++) {
++        ov_rect(cb,dx+left[i]*sx,dy+SCREEN_NEW_TOP*sy,dx+right[i]*sx,dy+SCREEN_NEW_BOTTOM*sy,
++                wx-1,wy-1,wx+1,wy+1,i?.27f:.14f);
++        float cx=dx+(left[i]+right[i])*.5f*sx, label=u+NEW_TEXT_WIDTH+i*NEW_BUTTON_TEXT;
++        ov_rect(cb,cx-66*sx,dy+583*sy,cx+66*sx,dy+647*sy,label,gy,label+NEW_BUTTON_TEXT,gy+20,1);
++    }
+ }
+ __attribute__((weak)) void dm_android_temps(int *soc, int *bat) { (void)soc; (void)bat; }   // (front_android.c; absent in other builds)
+ static void ov_fps(VkCommandBuffer cb, int64_t now) {   // one value a row: FPS, then the chip's and the battery's temperature where the device gives them
+@@ -771,8 +1030,8 @@ static int overlay_ready(VkCommandBuffer cb, uint32_t k, int menu) {   // k: thi
+         if (g_ov.view) { vkDestroyImageView(V.dev, g_ov.view, NULL); vkDestroyImage(V.dev, g_ov.img, NULL); vkFreeMemory(V.dev, g_ov.mem, NULL); vkDestroyBuffer(V.dev, g_ov.up, NULL); vkFreeMemory(V.dev, g_ov.upm, NULL); }
+         g_ov.lay = lay; uint32_t sh = ov_layout_sprites(w, h); float mr[4]; ov_menu_rect((float)g_sext.width, (float)g_sext.height, mr);
+         g_ov.pw = (uint32_t)(mr[2] / 2) + 1; g_ov.ph = (uint32_t)(mr[3] / 2) + 1; if (g_ov.pw > w) g_ov.pw = w;
+-        g_ov.gs = (uint32_t)fmaxf(2, roundf(h * 0.022f / PF_CAP)); g_ov.gh = PF_CAP * g_ov.gs + 4;   // the counter's characters: 2.2% of the window's height
+-        uint32_t th = h + sh + g_ov.ph + g_ov.gh;
++        g_ov.gs = (uint32_t)fmaxf(2, roundf(h * 0.022f / PF_CAP)); g_ov.gh = (uint32_t)fmaxf(20, PF_CAP * g_ov.gs + 4);   // the counter's characters: 2.2% of the window's height
++        uint32_t th = h + sh + g_ov.ph + g_ov.gh + overlay_extra_rows(w);
+         VkImageCreateInfo ic = {VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, NULL, 0, VK_IMAGE_TYPE_2D, VK_FORMAT_R8G8B8A8_UNORM, {w, th, 1}, 1, 1, VK_SAMPLE_COUNT_1_BIT, VK_IMAGE_TILING_OPTIMAL,
+             VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, VK_SHARING_MODE_EXCLUSIVE, 0, NULL, VK_IMAGE_LAYOUT_UNDEFINED};
+         VKCHK(vkCreateImage(V.dev, &ic, NULL, &g_ov.img)); VkMemoryRequirements rq; vkGetImageMemoryRequirements(V.dev, g_ov.img, &rq);
+@@ -785,13 +1044,13 @@ static int overlay_ready(VkCommandBuffer cb, uint32_t k, int menu) {   // k: thi
+         VkMemoryAllocateInfo bi = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, NULL, bq.size, vk_mem_type(bq.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, 0)};
+         VKCHK(vkAllocateMemory(V.dev, &bi, NULL, &g_ov.upm)); VKCHK(vkBindBufferMemory(V.dev, g_ov.up, g_ov.upm, 0));
+         void *px; VKCHK(vkMapMemory(V.dev, g_ov.upm, 0, VK_WHOLE_SIZE, 0, &px)); g_ov.px = px;
+-        g_ov.w = w; g_ov.h = h; g_ov.sh = sh; ov_raster(g_ov.px, w, h, sh); memset(g_ov.px + (size_t)w * (h + sh) * 4, 0, (size_t)w * (g_ov.ph + g_ov.gh) * 4); ov_fps_glyphs();
++        g_ov.w = w; g_ov.h = h; g_ov.sh = sh; ov_raster(g_ov.px, w, h, sh); memset(g_ov.px + (size_t)w * (h + sh) * 4, 0, (size_t)w * (g_ov.ph + g_ov.gh + overlay_extra_rows(g_ov.w)) * 4); ov_fps_glyphs(); ov_bake_shortcuts(); ov_bake_touch_guide();
+         VkDescriptorImageInfo ii = {g_ov.samp, g_ov.view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
+         VkWriteDescriptorSet wr = {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, NULL, g_ov.set, 0, 0, 1, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, &ii};
+         vkUpdateDescriptorSets(V.dev, 1, &wr, 0, NULL);
+         g_ov.uploaded = 0; g_ov.panel = -1;
+     }
+-    uint32_t y0 = 0, rows = g_ov.h + g_ov.sh + g_ov.ph + g_ov.gh;   // the rows to upload
++    uint32_t y0 = 0, rows = g_ov.h + g_ov.sh + g_ov.ph + g_ov.gh + overlay_extra_rows(g_ov.w);   // the rows to upload
+     if (g_ov.uploaded && menu >= 0 && menu != g_ov.panel) {   // only the panel, after the last copy out of the buffer has run
+         VkFence f[8]; uint32_t n = 0; for (uint32_t i = 0; i < 8; i++) if (i != k) f[n++] = g_pfence[i];
+         vkWaitForFences(V.dev, n, f, 1, 1000000000ull);
+@@ -856,6 +1115,171 @@ static uint64_t pace_desired(double period) {   // the frame's desired present t
+     g_pace_target = t;
+     return t - g_refresh_ns / 2;
+ }
++// Read the small region around the enemy card as part of the normal present
++// submission. Process it only after that submission's fence has signalled.
++enum { TARGET_READ_BYTES=6*1024*1024 };
++static int target_read_buffer(void) {
++    if (g_target.mapped) return 1;
++    VkBufferCreateInfo info={VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,NULL,0,TARGET_READ_BYTES,
++                             VK_BUFFER_USAGE_TRANSFER_DST_BIT,VK_SHARING_MODE_EXCLUSIVE};
++    if (vkCreateBuffer(V.dev,&info,NULL,&g_target.buffer)) return 0;
++    VkMemoryRequirements req;
++    vkGetBufferMemoryRequirements(V.dev,g_target.buffer,&req);
++    uint32_t type=vk_mem_type(req.memoryTypeBits,
++        VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT|VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,0);
++    void *mapped=NULL;
++    if (type!=UINT32_MAX) {
++        VkMemoryAllocateInfo mem={VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,NULL,req.size,type};
++        if (!vkAllocateMemory(V.dev,&mem,NULL,&g_target.memory) &&
++            !vkBindBufferMemory(V.dev,g_target.buffer,g_target.memory,0) &&
++            !vkMapMemory(V.dev,g_target.memory,0,VK_WHOLE_SIZE,0,&mapped)) {
++            g_target.mapped=mapped;
++            return 1;
++        }
++    }
++    vkDestroyBuffer(V.dev,g_target.buffer,NULL);
++    if (g_target.memory) vkFreeMemory(V.dev,g_target.memory,NULL);
++    g_target.buffer=VK_NULL_HANDLE;
++    g_target.memory=VK_NULL_HANDLE;
++    return 0;
++}
++
++enum { HISTORY_X=190, HISTORY_Y=255, HISTORY_W=18, HISTORY_H=600 };
++
++static int history_detect(const uint8_t *pixels) {
++    // The history panel has a fixed dotted gold timeline. Check its contrast
++    // against both sides and require the line across four separate sections.
++    for (int x=4;x<HISTORY_W-4;x++) {
++        int sections=0;
++        for (int section=0;section<6;section++) {
++            int votes=0;
++            for (int y=section*100;y<(section+1)*100;y++) {
++                int row=(y+HISTORY_Y)*g_target.h/1080-g_target.history_y;
++                if (g_target.flipped) row=g_target.history_rows-1-row;
++                const uint8_t *p=pixels+(size_t)row*g_target.history_width*4;
++                int center=(x+HISTORY_X)*g_target.w/1920-g_target.history_x;
++                int left=(x-4+HISTORY_X)*g_target.w/1920-g_target.history_x;
++                int right=(x+4+HISTORY_X)*g_target.w/1920-g_target.history_x;
++                int green=p[4*center+1],red=p[4*center+g_target.red],blue=p[4*center+2-g_target.red];
++                if (red>=105 && green>=83 && red>=green && red-green<=60 && green-blue>=19 &&
++                    green-p[4*left+1]>=25 && green-p[4*right+1]>=25) votes++;
++            }
++            sections+=votes>=15;
++        }
++        if (sections>=4) return 1;
++    }
++    return 0;
++}
++
++static void target_read_poll(int scan_active,int target_active) {
++    if (!target_active) g_target.anchors=0;
++    if (!scan_active) history_show(0);
++    if (!g_target.pending || vkWaitForFences(V.dev,1,&g_target.pending,1,0)!=VK_SUCCESS) return;
++    g_target.pending=VK_NULL_HANDLE;
++    if (!scan_active) return;
++    history_show(history_detect(g_target.mapped+g_target.width*g_target.rows*4));
++    if (!target_active || !g_target.read_target || dm_touch_history_visible()) {
++        g_target.anchors=0;
++        return;
++    }
++    static uint8_t pixels[TARGET_W*TARGET_H];
++    int offsets[TARGET_W];
++    for (int x=0;x<TARGET_W;x++) offsets[x]=((x+TARGET_X0)*g_target.w/1920-g_target.x0)*4+1;
++    for (int y=0;y<TARGET_H;y++) {
++        int row=(y+TARGET_Y0)*g_target.h/1080-g_target.y0;
++        if (g_target.flipped) row=g_target.rows-1-row;
++        const uint8_t *src=g_target.mapped+(size_t)row*g_target.width*4;
++        for (int x=0;x<TARGET_W;x++) pixels[y*TARGET_W+x]=src[offsets[x]];
++    }
++    g_target.anchors=target_hint_find(pixels);
++}
++
++static void target_read_record(VkCommandBuffer cb,VkFence fence,vkimg_t *im,int cx,int cy,int w,int h,int read_target) {
++    uint64_t now=mono_ns();
++    if (g_target.pending || now<g_target.next_scan) return;
++    g_target.next_scan=now+66000000;
++    if (w<640 || h<360 || w*9!=h*16 || cx<0 || cy<0 ||
++        cx+w>(int)im->w || cy+h>(int)im->h ||
++        (im->fmt!=VK_FORMAT_R8G8B8A8_UNORM && im->fmt!=VK_FORMAT_R8G8B8A8_SRGB &&
++         im->fmt!=VK_FORMAT_B8G8R8A8_UNORM && im->fmt!=VK_FORMAT_B8G8R8A8_SRGB)) {
++        g_target.anchors=0;
++        history_show(0);
++        return;
++    }
++    int x=TARGET_X0*w/1920,y=TARGET_Y0*h/1080;
++    int width=read_target?((TARGET_X0+TARGET_W-1)*w/1920+1)-x:0;
++    int rows=read_target?((TARGET_Y0+TARGET_H-1)*h/1080+1)-y:0;
++    int hx=HISTORY_X*w/1920,hy=HISTORY_Y*h/1080;
++    int hw=(HISTORY_X+HISTORY_W-1)*w/1920+1-hx;
++    int hr=(HISTORY_Y+HISTORY_H-1)*h/1080+1-hy;
++    VkDeviceSize target_bytes=(VkDeviceSize)width*rows*4;
++    VkDeviceSize read_bytes=target_bytes+(VkDeviceSize)hw*hr*4;
++    if (read_bytes>TARGET_READ_BYTES || !target_read_buffer()) return;
++    int flipped=vk_window_bottom_up();
++    VkBufferImageCopy regions[]={
++        {target_bytes,0,0,{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},
++         {cx+hx,cy+(flipped?h-hy-hr:hy),0},{hw,hr,1}},
++        {0,0,0,{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},
++         {cx+x,cy+(flipped?h-y-rows:y),0},{width,rows,1}}
++    };
++    vkCmdCopyImageToBuffer(cb,im->img,VK_IMAGE_LAYOUT_GENERAL,g_target.buffer,read_target?2:1,regions);
++    VkBufferMemoryBarrier visible={VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER,NULL,
++        VK_ACCESS_TRANSFER_WRITE_BIT,VK_ACCESS_HOST_READ_BIT,VK_QUEUE_FAMILY_IGNORED,
++        VK_QUEUE_FAMILY_IGNORED,g_target.buffer,0,read_bytes};
++    vkCmdPipelineBarrier(cb,VK_PIPELINE_STAGE_TRANSFER_BIT,VK_PIPELINE_STAGE_HOST_BIT,
++                         0,0,NULL,1,&visible,0,NULL);
++    g_target.w=w; g_target.h=h; g_target.x0=x; g_target.y0=y;
++    g_target.width=width; g_target.rows=rows; g_target.flipped=flipped;
++    g_target.history_x=hx; g_target.history_y=hy; g_target.history_width=hw; g_target.history_rows=hr;
++    g_target.red=im->fmt==VK_FORMAT_B8G8R8A8_UNORM || im->fmt==VK_FORMAT_B8G8R8A8_SRGB ? 2:0;
++    g_target.read_target=read_target;
++    g_target.pending=fence;
++}
++
++static void ov_target_hints(VkCommandBuffer cb,int dx,int dy,int dw,int dh) {
++    if (!g_target.anchors) return;
++    for (int next=0;next<2;next++) {
++        int rect[4], x=(int)(g_target.anchors>>(next?16:32)&0xffff);
++        screen_target_rect(x,(int)(g_target.anchors&0xffff),next,rect);
++        ov_draw_extra(cb,next+1,dx+rect[0]*dw/1920.f,dy+rect[1]*dh/1080.f,
++                      dx+rect[2]*dw/1920.f,dy+rect[3]*dh/1080.f);
++    }
++    atomic_store(&target_anchors_drawn,g_target.anchors);
++}
++
++static void ov_chart_hints(VkCommandBuffer cb,int dx,int dy,int dw,int dh) {
++    unsigned hints=dm_story_chart_hints();
++    if (!(hints&DM_CHART_HELP)) return;
++    float left=dx+DM_CHART_HINT_LEFT*dw/1920.f,right=dx+DM_CHART_HINT_RIGHT*dw/1920.f;
++    float split=dy+DM_CHART_HINT_SPLIT*dh/1080.f;
++    ov_draw_extra(cb,3,left,dy+DM_CHART_HINT_TOP*dh/1080.f,right,split);
++    if (hints&DM_CHART_JUMP)
++        ov_draw_extra(cb,4,left,split,right,dy+DM_CHART_HINT_BOTTOM*dh/1080.f);
++}
++
++static void history_hide_voice_button(VkCommandBuffer cb,VkImage src,VkImage dst,
++                                      const VkImageBlit *picture) {
++    VkImageBlit patch=*picture;
++    const VkOffset3D *from=picture->srcOffsets,*to=picture->dstOffsets;
++    // Fill the glyph from the blank part of the same gray segment, keeping
++    // the original Voice lettering, border and tab tip.
++    patch.srcOffsets[0].x=from[0].x+(from[1].x-from[0].x)*1792/1920;
++    patch.srcOffsets[1].x=from[0].x+(from[1].x-from[0].x)*1800/1920;
++    patch.dstOffsets[0].x=to[0].x+(to[1].x-to[0].x)*1750/1920;
++    patch.dstOffsets[1].x=to[0].x+(to[1].x-to[0].x)*1790/1920;
++    const int edge[]={43,81};
++    for (int i=0;i<2;i++) {
++        patch.srcOffsets[i].y=from[0].y+(from[1].y-from[0].y)*edge[i]/1080;
++        patch.dstOffsets[i].y=to[0].y+(to[1].y-to[0].y)*edge[i]/1080;
++    }
++    VkMemoryBarrier overlap={VK_STRUCTURE_TYPE_MEMORY_BARRIER,NULL,
++                             VK_ACCESS_TRANSFER_WRITE_BIT,VK_ACCESS_TRANSFER_WRITE_BIT};
++    vkCmdPipelineBarrier(cb,VK_PIPELINE_STAGE_TRANSFER_BIT,VK_PIPELINE_STAGE_TRANSFER_BIT,
++                         0,1,&overlap,0,NULL,0,NULL);
++    vkCmdBlitImage(cb,src,VK_IMAGE_LAYOUT_GENERAL,dst,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
++                   1,&patch,VK_FILTER_LINEAR);
++}
++
+ static void present_window(vkimg_t *im, const int crop[4], double period, uint64_t ticket) {   // period: the game's frame period (s); < 0 for a redraw (ticket 0)
+     uint32_t k = g_pi++ % 8;
+     vkWaitForFences(V.dev, 1, &g_pfence[k], 1, UINT64_MAX);
+@@ -864,6 +1288,13 @@ static void present_window(vkimg_t *im, const int crop[4], double period, uint64
+     uint32_t idx; VkResult r = vkAcquireNextImageKHR(V.dev, g_swap, UINT64_MAX, g_acq[k], VK_NULL_HANDLE, &idx);
+     if (r == VK_ERROR_OUT_OF_DATE_KHR) { swap_destroy(); if (!swap_make()) return; r = vkAcquireNextImageKHR(V.dev, g_swap, UINT64_MAX, g_acq[k], VK_NULL_HANDLE, &idx); }
+     if (r < 0) { VKRED_ONCE(90, "vkAcquireNextImageKHR: %d", r); return; }
++    int touch_edition=getenv("DM_ATTACK_TUTORIAL_TAP")!=NULL;
++    extern int dm_battle_camera_active(void);
++    int scan_active=touch_edition && !dm_external_active() && dm_menu_state()<0 &&
++                    !dm_screen_pad_enabled() && im->layout==VK_IMAGE_LAYOUT_GENERAL;
++    int target_active=scan_active && dm_battle_camera_active();
++    target_read_poll(scan_active,target_active);
++    if (!target_active || !g_target.anchors) atomic_store(&target_anchors_drawn,0);
+     vkResetFences(V.dev, 1, &g_pfence[k]);
+     int turned = g_pre != VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;   // composed into g_rot.img, then copied turned into the swapchain image
+     VkImage tgt = turned ? g_rot.img : g_simg[idx]; VkImageView tview = turned ? g_rot.view : g_sview[idx];
+@@ -880,10 +1311,14 @@ static void present_window(vkimg_t *im, const int crop[4], double period, uint64
+     if (vk_window_bottom_up()) { b.srcOffsets[0].y = cy + ch; b.srcOffsets[1].y = cy; }   // lower-left origin: the window image is stored bottom-up (gfx_vk_exec.c)
+     if (im->layout == VK_IMAGE_LAYOUT_UNDEFINED) { barrier(cb, im->img, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL); im->layout = VK_IMAGE_LAYOUT_GENERAL; }   // an imported frame buffer, first shown (gl_android.c)
+     vkCmdBlitImage(cb, im->img, VK_IMAGE_LAYOUT_GENERAL, tgt, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &b, VK_FILTER_LINEAR);
++    extern int dm_history_voice_hint_visible(void);
++    if (scan_active && dm_touch_history_visible() && dm_history_voice_hint_visible())
++        history_hide_voice_button(cb,im->img,tgt,&b);
++    if (scan_active) target_read_record(cb,g_pfence[k],im,cx,cy,cw,ch,target_active);
+     VkImageLayout lay = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+     int external = dm_external_active();
+     int ovm = external ? 0 : dm_overlay_visible(), menu = external ? -1 : dm_menu_state(), fps = dm_overlay_fps();
+-    if ((ovm || menu >= 0 || fps) && overlay_ready(cb, k, menu) && (V.has_dynrender || ov_fb(idx))) {   // without dynamic rendering, only with the image's framebuffer
++    if ((ovm || menu >= 0 || fps || (!external && touch_edition)) && overlay_ready(cb, k, menu) && (V.has_dynrender || ov_fb(idx))) {   // without dynamic rendering, only with the image's framebuffer
+         barrier(cb, tgt, lay, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL); lay = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+         VkRenderingAttachmentInfo ca = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO, NULL, tview, lay, 0, NULL, VK_IMAGE_LAYOUT_UNDEFINED, VK_ATTACHMENT_LOAD_OP_LOAD, VK_ATTACHMENT_STORE_OP_STORE};
+         VkRenderingInfo ri = {VK_STRUCTURE_TYPE_RENDERING_INFO, NULL, 0, {{0, 0}, g_sext}, 1, 0, 1, &ca, NULL, NULL};
+@@ -896,6 +1331,40 @@ static void present_window(vkimg_t *im, const int crop[4], double period, uint64
+         VkViewport vp = {0, 0, (float)g_sext.width, (float)g_sext.height, 0, 1}; VkRect2D sc = {{0, 0}, g_sext};
+         vkCmdSetViewport(cb, 0, 1, &vp); vkCmdSetScissor(cb, 0, 1, &sc);
+         ov_render(cb, ovm, menu, fps);
++        int auto_drawn=0, pause_drawn=0;
++        if (menu < 0 && !external && touch_edition) {
++            vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, g_ov.layout, 0, 1, &g_ov.set, 0, NULL);
++            int full=dm_screen_pad_enabled();
++            ov_pad_switch(cb,full);
++            if (full) atomic_store(&shortcut_mode_drawn,-1);
++            else {
++                if (shortcut_atlas_ready) {
++                    float rect[4];
++                    screen_back_rect(g_sext.width,g_sext.height,rect);
++                    ov_draw_extra(cb,0,rect[0],rect[1],rect[2],rect[3]);
++                }
++                if (atomic_load(&new_game_dialog)) ov_new_game_dialog(cb,dx,dy,dw,dh);
++                else if (ov_touch_guide(cb,dx,dy,dw,dh)) atomic_store(&shortcut_mode_drawn,-1);
++                else if (shortcut_atlas_ready && !dm_touch_history_visible() && dm_battle_result_ready()) {
++                    atomic_store(&shortcut_mode_drawn,-1);
++                    ov_draw_extra(cb,9,dx+.44f*dw,dy+.84f*dh,dx+.56f*dw,dy+.9075f*dh);
++                }
++                else if (shortcut_atlas_ready && (dm_chapter_selection_state()&DM_CHAPTER_MENU)) {
++                    atomic_store(&shortcut_mode_drawn,-1);
++                    ov_draw_extra(cb,10,dx+dw*SCREEN_CHAPTER_MENU_LEFT/1920,
++                                  dy+dh*SCREEN_CHAPTER_MENU_TOP/1080,
++                                  dx+dw*SCREEN_CHAPTER_MENU_RIGHT/1920,
++                                  dy+dh*SCREEN_CHAPTER_MENU_BOTTOM/1080);
++                }
++                else {
++                    auto_drawn=ov_shortcuts(cb,&pause_drawn);
++                    if (target_active && shortcut_atlas_ready) ov_target_hints(cb,dx,dy,dw,dh);
++                    if (shortcut_atlas_ready) ov_chart_hints(cb,dx,dy,dw,dh);
++                }
++            }
++        }
++        atomic_store(&dialogue_auto_drawn,auto_drawn);
++        atomic_store(&battle_pause_drawn,pause_drawn);
+         if (V.has_dynrender) vkCmdEndRendering(cb); else vkCmdEndRenderPass(cb);
+     }
+     if (turned) {
+@@ -937,6 +1406,308 @@ static void present_window(vkimg_t *im, const int crop[4], double period, uint64
+         if ((c.currentTransform & (VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR | VK_SURFACE_TRANSFORM_ROTATE_270_BIT_KHR)) != (VkSurfaceTransformFlagsKHR)g_pre) swap_destroy();
+     }
+ }
++#include "attack_prompt_signature.h"
++#include "start_menu_signature.h"
++#include "battle_touch_signatures.h"
++extern uint64_t dm_take_screen_tap(void);
++extern void dm_screen_button(uint64_t bit);
++extern int dm_battle_touch(int kind, int x, int y);
++static screen_menu_pending menu_pending;
++
++// Route one tap against the frame being presented. A pending menu change may
++// confirm only after its original scene and expected focus are visible again.
++static void route_screen_tap(vkimg_t *im, const int *crop, uint64_t event) {
++    static uint64_t last_action;
++    uint64_t now = mono_ns();
++    int retry = !event && menu_pending.scene;
++    if (event) menu_pending.scene = SCREEN_MENU_NONE;
++    if (dm_menu_state() >= 0 || dm_screen_pad_enabled()) { atomic_store(&new_game_dialog,0); menu_pending.scene = SCREEN_MENU_NONE; return; }
++    if (event && (uint32_t)(now / 1000000) - (uint32_t)(event >> 32) >= 350) return;
++    if (event && (uint32_t)event == SCREEN_TAP_BACK) {
++        if (atomic_exchange(&new_game_dialog,0)) return;
++        dm_screen_button(DM_BTN_B);
++        VKLOG("screen tap back key %u", (unsigned)DM_BTN_B);
++        return;
++    }
++    extern int dm_pause_touch(int x,int y);
++    extern int dm_history_touch(int x,int y);
++    extern int dm_save_touch(int x,int y);
++    if (event && dm_history_touch((uint32_t)event>>16,(uint32_t)event&0xffff)) return;
++    if (event && dm_pause_touch((uint32_t)event>>16,(uint32_t)event&0xffff)) return;
++    if (event && dm_save_touch((uint32_t)event>>16,(uint32_t)event&0xffff)) return;
++    extern int dm_story_chart_touch(int x,int y);
++    if (event && dm_story_chart_touch((uint32_t)event>>16,(uint32_t)event&0xffff)) return;
++    extern int dm_story_cloud_gauge_touch(int x,int y);
++    if (event && dm_story_cloud_gauge_touch((uint32_t)event>>16,(uint32_t)event&0xffff)) return;
++    if (event && !atomic_load(&new_game_dialog) && dm_battle_result_touch()) return;
++    unsigned chapter=event?dm_chapter_selection_state():0;
++    if (chapter) {
++        dm_chapter_request(screen_chapter_action((uint32_t)event>>16,(uint32_t)event&0xffff,chapter));
++        return;
++    }
++    if (now - last_action < 120000000 || (retry && now >= menu_pending.expires)) {
++        menu_pending.scene = SCREEN_MENU_NONE;
++        return;
++    }
++    if (im->fmt != VK_FORMAT_R8G8B8A8_UNORM && im->fmt != VK_FORMAT_R8G8B8A8_SRGB &&
++        im->fmt != VK_FORMAT_B8G8R8A8_UNORM && im->fmt != VK_FORMAT_B8G8R8A8_SRGB) return;
++    int x0 = crop ? crop[0] : 0, y0 = crop ? crop[1] : 0;
++    int w = crop && crop[2] ? crop[2] : (int)im->w, h = crop && crop[3] ? crop[3] : (int)im->h;
++    if (w < 640 || h < 360 || w * 9 != h * 16 || x0 < 0 || y0 < 0 ||
++        x0 + w > (int)im->w || y0 + h > (int)im->h) return;
++    enum { N = sizeof attack_strokes / sizeof attack_strokes[0], SIDE = 5, BYTES = SIDE * SIDE * 4 };
++    enum { MENU_POINTS = sizeof start_strokes / sizeof start_strokes[0], ROW_POINTS = 15,
++           STARTUP_POINTS = sizeof startup_strokes / sizeof startup_strokes[0] * 16,
++           BAR_START = 2*N + 2*MENU_POINTS + ROW_POINTS,
++           STARTUP_START = BAR_START + 8, COMBAT_START = STARTUP_START + 2*STARTUP_POINTS,
++           COMBAT_POINTS = sizeof combat_strokes / sizeof combat_strokes[0],
++           COMBAT_ROWS = COMBAT_START + 2*COMBAT_POINTS, COUNT = COMBAT_ROWS + 12 };
++    int sub_x=710*w/1920, sub_y=765*h/1080;
++    int sub_w=1210*w/1920-sub_x, sub_h=1003*h/1080-sub_y;
++    size_t sub_offset=COUNT*BYTES;
++    int tutorial_y=TUTORIAL_TOP*h/1080;
++    int tutorial_rows=TUTORIAL_BOTTOM*h/1080-tutorial_y;
++    size_t tutorial_offset=sub_offset+(size_t)sub_w*sub_h*4;
++    size_t tutorial_bytes=(size_t)tutorial_rows*4;
++    VkBufferImageCopy regions[COUNT+3];
++    VkBuffer buffer; VkDeviceSize offset;
++    void mtl_sub_begin(void); uint64_t mtl_sub_commit(void); int mtl_wait(uint64_t, uint64_t);
++    mtl_sub_begin();
++    uint8_t *pixels = vk_scratch(tutorial_offset+2*tutorial_bytes, 16, &buffer, &offset);
++    if (!pixels) { mtl_sub_commit(); return; }
++    int flipped = vk_window_bottom_up();
++    for (int i = 0; i < COUNT; i++) {
++        int px, py;
++        if (i < 2*N) {
++            px = attack_strokes[i/2].x + (i%2 ? attack_strokes[i/2].dx : 0);
++            py = attack_strokes[i/2].y;
++        } else if (i < 2*N+2*MENU_POINTS) {
++            int j = (i-2*N)/2;
++            px = start_strokes[j].x + (i%2 ? start_strokes[j].dx : 0);
++            py = start_strokes[j].y;
++        } else if (i >= COMBAT_ROWS) {
++            static const int sample_x[] = {120,180,435};
++            int j=i-COMBAT_ROWS;
++            px=sample_x[j%3]; py=398+60*(j/3);
++        } else if (i >= COMBAT_START) {
++            int j=(i-COMBAT_START)/2;
++            px=combat_strokes[j].x; py=combat_strokes[j].y + 5*((i-COMBAT_START)%2);
++        } else if (i >= STARTUP_START) {
++            int j = (i-STARTUP_START)/2;
++            px = startup_strokes[j/16][j%16].x + ((i-STARTUP_START)%2 ? startup_strokes[j/16][j%16].dx : 0);
++            py = startup_strokes[j/16][j%16].y;
++        } else if (i >= BAR_START) {
++            static const int bar_x[] = {220,450,700,1200};
++            px = bar_x[(i-BAR_START)%4];
++            py = i < BAR_START+4 ? 858 : 921;
++        } else {
++            int j = i-2*N-2*MENU_POINTS;
++            const int row_x[] = {70,300,650};
++            px = row_x[j%3]; py = 424+157*(j/3);
++        }
++        int x = px*w/1920, y = py*h/1080;
++        regions[i] = (VkBufferImageCopy){offset+i*BYTES,0,0,{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},
++            {x0+x-2,y0+(flipped ? h-1-y : y)-2,0},{SIDE,SIDE,1}};
++    }
++    regions[COUNT]=(VkBufferImageCopy){offset+sub_offset,0,0,{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},
++        {x0+sub_x, y0+(flipped?h-sub_y-sub_h:sub_y),0},{sub_w,sub_h,1}};
++    const int tutorial_x[]={440,1480};
++    for (int i=0;i<2;i++)
++        regions[COUNT+1+i]=(VkBufferImageCopy){
++            offset+tutorial_offset+i*tutorial_bytes,0,0,{VK_IMAGE_ASPECT_COLOR_BIT,0,0,1},
++            {x0+tutorial_x[i]*w/1920,y0+(flipped?h-tutorial_y-tutorial_rows:tutorial_y),0},
++            {1,tutorial_rows,1}};
++    VkCommandBuffer cb = vk_cmd(); vk_img_barrier_all(cb);
++    vkCmdCopyImageToBuffer(cb, im->img, VK_IMAGE_LAYOUT_GENERAL, buffer, COUNT+3, regions);
++    if (!mtl_wait(mtl_sub_commit(), ~0ull)) return;
++    int best = 0;
++    for (int j = 0; j < SIDE*SIDE; j++) {
++        int hits[2] = {0,0};
++        for (int i = 0; i < N; i++) {
++            const uint8_t *a = pixels + 2*i*BYTES + 4*j, *b = a + BYTES;
++            if ((int)a[1] - b[1] > 65 && a[1] > 105) hits[2*i/N]++;
++        }
++        int score = hits[0] < hits[1] ? hits[0] : hits[1];
++        if (score > best) best = score;
++    }
++    int votes[4] = {0}, startup[6] = {0};
++    for (int shift=0; shift<SIDE*SIDE; shift++) {
++        int hits[4] = {0}, start_hits[6] = {0};
++        for (int j=0; j<MENU_POINTS; j++) {
++            const uint8_t *a=pixels+(2*N+2*j)*BYTES+shift*4;
++            int bright=a[1], neighbour=a[BYTES+1], group=j/16;
++            if (group==0 ? bright<82 && neighbour-bright>65 :
++                bright>175 && bright-neighbour>65) hits[group]++;
++        }
++        for (int j=0;j<STARTUP_POINTS;j++) {
++            const uint8_t *a=pixels+(STARTUP_START+2*j)*BYTES+shift*4;
++            if (a[1]>154 && (int)a[1]-a[BYTES+1]>60) start_hits[j/16]++;
++        }
++        for (int g=0;g<4;g++) if (hits[g]>votes[g]) votes[g]=hits[g];
++        for (int g=0;g<6;g++) if (start_hits[g]>startup[g]) startup[g]=start_hits[g];
++    }
++    int combat[COMBAT_GROUPS] = {0};
++    for (int shift=0; shift<SIDE*SIDE; shift++) {
++        int hits[COMBAT_GROUPS] = {0};
++        for (int i=0; i<COMBAT_POINTS; i++) {
++            if (combat_strokes[i].group>=COMBAT_TUTORIAL_LEFT) break;
++            const uint8_t *a=pixels+(COMBAT_START+2*i)*BYTES+4*shift;
++            if (a[1]>135 && (int)a[1]-a[BYTES+1]>54) hits[combat_strokes[i].group]++;
++        }
++        for (int i=0;i<COMBAT_TUTORIAL_LEFT;i++) if (hits[i]>combat[i]) combat[i]=hits[i];
++    }
++    for (int i=0; i<COMBAT_POINTS; i++) {
++        int group=combat_strokes[i].group;
++        if (group<COMBAT_TUTORIAL_LEFT) continue;
++        const uint8_t *p=pixels+(COMBAT_START+2*i)*BYTES;
++        for (int j=0; j<SIDE*SIDE; j++,p+=4) {
++            if (p[0]>170 && p[1]>170 && p[2]>170 &&
++                (int)p[1]-p[BYTES+1]>70) {
++                combat[group]++;
++                break;
++            }
++        }
++    }
++    int bar[2] = {0,0};
++    for (int i=0;i<8;i++) {
++        const uint8_t *p=pixels+(BAR_START+i)*BYTES+12*4;
++        if (p[1]>=18 && p[1]<=115 && abs((int)p[0]-p[1])<=4 && abs((int)p[2]-p[1])<=4)
++            bar[i/4]++;
++    }
++    int focus=-1;
++    if (bar[0]>=3 && bar[0]>bar[1]) focus=0;
++    else if (bar[1]>=3 && bar[1]>bar[0]) focus=1;
++    else if (votes[1]!=votes[2] && (votes[1]>=9 || votes[2]>=9)) focus=votes[1]>votes[2]?0:1;
++    uint32_t packed=(uint32_t)event;
++    int x=packed>>16, y=packed&0xffff;
++    int target=-1;
++    int scene=SCREEN_MENU_NONE;
++    const char *name="unmapped";
++    extern int dm_title_menu_focus(void);
++    int native_title_focus=dm_title_menu_focus();
++    if (votes[3]>=12) {
++        scene=SCREEN_MENU_LOAD;
++        name="load slots";
++        target=screen_load_row(x, y);
++        focus=-1;
++        for (int row=0;row<5;row++) {
++            int blue_votes=0;
++            for (int k=0;k<3;k++) {
++                const uint8_t *v=pixels+(2*N+2*MENU_POINTS+3*row+k)*BYTES+12*4;
++                int red=im->fmt==VK_FORMAT_B8G8R8A8_UNORM || im->fmt==VK_FORMAT_B8G8R8A8_SRGB ? 2:0;
++                if ((int)v[1]-v[red]>8) blue_votes++;
++            }
++            if (blue_votes>=2) {
++                if (focus>=0) { focus=-1; break; }
++                focus=row;
++            }
++        }
++    } else if (native_title_focus>=0 ||
++               (votes[0]>=12 && (focus>=0 || votes[1]>=3 || votes[2]>=3))) {
++        if (native_title_focus>=0) focus=native_title_focus;
++        scene=SCREEN_MENU_MAIN;
++        name="main menu";
++        target=screen_main_row(x, y);
++    }
++    if (!scene && event && combat[COMBAT_SKIP]<10 &&
++        combat[COMBAT_TUTORIAL_LEFT]==3 && combat[COMBAT_TUTORIAL_RIGHT]==3 &&
++        tutorial_frame_edges(pixels+tutorial_offset,pixels+tutorial_offset+tutorial_bytes,
++                             h,tutorial_y,tutorial_rows,flipped)) {
++        dm_screen_button(DM_BTN_A);
++        last_action=now;
++        VKLOG("screen tap tutorial frame (%d,%d)",x,y);
++        return;
++    }
++    extern int dm_game_shortcut_mode(void);
++    extern int dm_story_contact_touch(int x,int y);
++    extern int dm_story_dialogue_touch(void);
++    extern int dm_story_cloud_touch(int x,int y);
++    if (!scene && event && dm_game_shortcut_mode()==DM_SHORTCUT_STORY &&
++        (dm_story_cloud_touch(x,y) || dm_story_dialogue_touch() || dm_story_contact_touch(x,y))) {
++        return;
++    }
++    if (!scene && (combat[COMBAT_COMMAND]>=11 || combat[COMBAT_ACTION]>=11)) {
++        int command=combat[COMBAT_COMMAND]>combat[COMBAT_ACTION];
++        int rows=command?4:3;
++        scene=command?SCREEN_MENU_COMMAND:SCREEN_MENU_ACTION;
++        name=command?"battle commands":"battle actions";
++        focus=-1;
++        if (combat[COMBAT_COMMAND]!=combat[COMBAT_ACTION]) {
++            if (event && dm_battle_touch(command?1:2,x,y)) return;
++            target=screen_battle_row(x,y,rows);
++            int red=im->fmt==VK_FORMAT_B8G8R8A8_UNORM || im->fmt==VK_FORMAT_B8G8R8A8_SRGB ? 2:0;
++            for (int row=0;row<rows;row++) {
++                int cyan=0;
++                for (int k=0;k<3;k++) {
++                    const uint8_t *v=pixels+(COMBAT_ROWS+3*row+k)*BYTES+12*4;
++                    if (v[1]>105 && (int)v[1]-v[red]>65) cyan++;
++                }
++                if (cyan>=2) {
++                    if (focus>=0) { focus=-1; break; }
++                    focus=row;
++                }
++            }
++        }
++    }
++    uint64_t key=0;
++    now=mono_ns();
++    if (event && (uint32_t)(now / 1000000)-(uint32_t)(event >> 32)>=350) return;
++    if (atomic_load(&new_game_dialog)) {
++        int choice=screen_new_game_action(x,y);
++        if (choice) {
++            atomic_store(&new_game_dialog,0);
++            if (choice>0 && scene==SCREEN_MENU_MAIN && focus==0) dm_screen_button(DM_BTN_A);
++            VKLOG("new game dialog choice %d scene %d focus %d",choice,scene,focus);
++        }
++        return;
++    }
++    int action=screen_menu_action(&menu_pending, scene, focus, target, now, retry);
++    if (action==SCREEN_MENU_CONFIRM) {
++        if (scene==SCREEN_MENU_MAIN && focus==0) {
++            atomic_store(&new_game_dialog,1);
++            name="new game dialog open";
++        } else key=DM_BTN_A;
++    }
++    if (action==SCREEN_MENU_UP) key=DM_BTN_UP;
++    if (action==SCREEN_MENU_DOWN) key=DM_BTN_DOWN;
++    // Subtitles produce a horizontal run of white glyph edges at the same baseline.
++    // Known menus and battle HUD are handled first, even if they contain text here.
++    int subtitle=0;
++    if (!scene && !retry && combat[COMBAT_SKIP]<10 && votes[0]<12) {
++        int step=(3*h+540)/1080;
++        const uint8_t *block=pixels+sub_offset;
++        for (int row=step; row<sub_h-step && !subtitle; row++) {
++            int count=0;
++            const uint8_t *a=block+(size_t)row*sub_w*4;
++            const uint8_t *b=a+(flipped?-step:step)*sub_w*4;
++            for (int i=0; i<sub_w; i++,a+=4,b+=4)
++                if (a[0]>165 && a[1]>165 && a[2]>165 && abs((int)a[0]-a[2])<66 &&
++                    b[1]<110 && (int)a[1]-b[1]>85) count++;
++            subtitle=count*500>=85*sub_w;
++        }
++    }
++    if (!scene && !retry) {
++        if (best>=13) { name="attack tutorial"; key=DM_BTN_A; }
++        else if (startup[0]>=11 && startup[1]>=11 && x>=460 && x<1475 && y>=440 && y<680) {
++            name="launch notice"; key=DM_BTN_A;
++        } else if ((startup[2]>=9 || startup[3]>=9 || startup[4]>=9 || startup[5]>=9 ||
++                    (votes[0]>=14 && votes[1]<3 && votes[2]<3 && bar[0]<2 && bar[1]<2))) {
++            name="title prompt"; key=DM_BTN_A;
++        } else if (combat[COMBAT_SKIP]<10 && combat[COMBAT_RADIO]>=13) {
++            name="battle dialogue"; key=DM_BTN_A;
++        } else if (combat[COMBAT_SKIP]<10 && combat[COMBAT_WAVE]>=11 && combat[COMBAT_CITY]>=9) {
++            if (event && dm_battle_touch(3,x,y)) { VKLOG("battle map tap queued (%d,%d)",x,y); return; }
++            name="battle map current focus"; key=DM_BTN_A;
++        } else if (subtitle) {
++            name="dialogue subtitle"; key=DM_BTN_A;
++        }
++    }
++    if (key) { dm_screen_button(key); last_action=now; }
++    VKLOG("screen tap %s (%d,%d) key %llu scores %d/%d/%d/%d focus %d bars %d/%d startup %d/%d/%d/%d/%d/%d combat %d/%d/%d/%d/%d/%d",
++          name,x,y,(unsigned long long)key,votes[0],votes[1],votes[2],votes[3],focus,bar[0],bar[1],
++          startup[0],startup[1],startup[2],startup[3],startup[4],startup[5],
++          combat[0],combat[1],combat[2],combat[3],combat[4],combat[5]);
++}
+ // headless frame shots
+ static int shot_wanted(uint64_t n) {
+     static uint64_t until; const char *k = getenv("DM_VK_SHOTS");   // a DM_CTL "env DM_VK_SHOTS=N" line: each of the next N presents (a transition caught frame by frame)
+@@ -1062,6 +1833,10 @@ uint64_t mtl_present(const tex_t *t, double period, const int crop[4]) {
+     if (!im) { no_img++; return present_enqueue(NULL, NULL, n, period); }
+     if (im->layout != VK_IMAGE_LAYOUT_GENERAL) { undrawn++; return present_enqueue(NULL, NULL, n, period); }   // never drawn into: nothing to show yet
+     shown++; atomic_fetch_add(&g_fps_frames, 1);
++    if (dm_screen_pad_enabled()) atomic_store(&new_game_dialog,0);
++    uint64_t tapped = dm_take_screen_tap();
++    if (tapped || (menu_pending.scene && mono_ns()>=menu_pending.next_check))
++        route_screen_tap(im, crop, tapped);
+     if (shot_wanted(n)) shot(im, n);
+     { void vk_pass_dump_poll(uint64_t done); uint64_t vk_fence_done(void); vk_pass_dump_poll(vk_fence_done()); void vk_pass_frame(void); vk_pass_frame(); void vk_tex_sweep(void); vk_tex_sweep(); }
+     if (n % 1800 == 0) {   // every ~30 s: the pipeline cache to disk on a thread of its own (an Android app can be killed without any exit path)
+diff --git a/nxnative/dm/android/screen_tap.h b/nxnative/dm/android/screen_tap.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..262e8a9dd4ff6aebfd0fad4df07b990987963f8b
+--- /dev/null
++++ b/nxnative/dm/android/screen_tap.h
+@@ -0,0 +1,275 @@
++// Recognize one short, stationary contact. A drag, cancel or second finger
++// disarms the gesture until the next down, including a drag back to its origin.
++#pragma once
++#include <stdint.h>
++#include <stddef.h>
++#include <math.h>
++#include "dm_input.h"
++
++typedef struct {
++    int armed;
++    int64_t down_ns;
++    float x, y;
++} screen_tap;
++
++static inline int screen_tap_update(screen_tap *tap, int down, int up, int cancel,
++                                    int64_t time_ns, float x, float y, float slop) {
++    if (down) *tap = (screen_tap){1, time_ns, x, y};
++    float dx = x - tap->x, dy = y - tap->y;
++    if (cancel || dx * dx + dy * dy > slop * slop ||
++        time_ns - tap->down_ns > 350000000LL) tap->armed = 0;
++    int confirm = up && tap->armed;
++    if (up) tap->armed = 0;
++    return confirm;
++}
++
++// Use the same size and margins in Android input and Vulkan presentation.
++static inline void screen_back_rect(float width, float height, float rect[4]) {
++    rect[2] = width - height * .04f;
++    rect[3] = height - height * .06f;
++    rect[0] = rect[2] - height * .132f;
++    rect[1] = rect[3] - height * .085f;
++}
++
++static inline void screen_pad_rect(float width, float height, float rect[4]) {
++    rect[0] = width - height * .205f;
++    rect[1] = height * .045f;
++    rect[2] = width - height * .04f;
++    rect[3] = height * .145f;
++}
++
++static inline int screen_pad_contains(float x, float y, float width, float height) {
++    float rect[4];
++    screen_pad_rect(width, height, rect);
++    return width > 0 && height > 0 && x >= rect[0] && x < rect[2] && y >= rect[1] && y < rect[3];
++}
++
++static inline int screen_back_contains(float x, float y, float width, float height) {
++    if (!(width > 0 && height > 0)) return 0;
++    float rect[4];
++    screen_back_rect(width, height, rect);
++    return x >= rect[0] && x < rect[2] && y >= rect[1] && y < rect[3];
++}
++
++#define SCREEN_TAP_BACK UINT32_MAX
++static inline uint32_t screen_button_at(float x, float y, float width, float height) {
++    return screen_back_contains(x, y, width, height) ? SCREEN_TAP_BACK : 0;
++}
++
++// A compact pair of side strips. The original physical mappings remain
++// useful when a button has different functions in different game modes.
++static const struct { uint32_t button; const char *labels[DM_SHORTCUT_MODES]; } screen_shortcuts[] = {
++    {DM_BTN_L,     {NULL, "上个关键词", NULL}},
++    {DM_BTN_LEFT,  {NULL, NULL, "上一机兵"}},
++    {DM_BTN_Y,     {NULL, "故事导图", NULL}},
++    {DM_BTN_MINUS, {NULL, "对话履历", "通讯记录"}},
++    {DM_BTN_R,     {NULL, "切词／快进", NULL}},
++    {DM_BTN_RIGHT, {NULL, NULL, "下一机兵"}},
++    {DM_BTN_X,     {NULL, "思考云图", "超维度"}},
++    {DM_BTN_PLUS,  {NULL, "系统菜单", "系统菜单"}},
++};
++enum { SCREEN_SHORTCUT_COUNT=sizeof screen_shortcuts/sizeof screen_shortcuts[0] };
++
++static inline const char *screen_shortcut_label(int i,int mode) {
++    return mode>=0 && mode<DM_SHORTCUT_MODES?screen_shortcuts[i].labels[mode]:NULL;
++}
++
++static inline void screen_shortcut_rect(int i,float width,float height,float rect[4]) {
++    float margin=height*.022f;
++    float side=(width-height*16.f/9.f)*.5f;
++    float size=fminf(height*.132f,fmaxf(height*.095f,side-margin));
++    rect[0]=i<4?margin:width-margin-size;
++    int row=i%4;
++    rect[1]=height*(.23f+.116f*(row+(row>=2)));
++    rect[2]=rect[0]+size;
++    rect[3]=rect[1]+height*.061f;
++}
++
++enum { SCREEN_BATTLE_PAUSE_SLOT=0, SCREEN_AUTO_SLOT=5 };
++enum {
++    SCREEN_CHAPTER_MENU_LEFT=1616, SCREEN_CHAPTER_MENU_TOP=34,
++    SCREEN_CHAPTER_MENU_RIGHT=1853, SCREEN_CHAPTER_MENU_BOTTOM=86,
++};
++
++static inline unsigned screen_chapter_action(int x,int y,unsigned state) {
++    if ((state&DM_CHAPTER_MENU) && x>=SCREEN_CHAPTER_MENU_LEFT && x<SCREEN_CHAPTER_MENU_RIGHT &&
++        y>=SCREEN_CHAPTER_MENU_TOP && y<SCREEN_CHAPTER_MENU_BOTTOM) return DM_CHAPTER_MENU;
++    // The focused character stands under the centre spotlight, above their name.
++    if ((state&DM_CHAPTER_CHARACTER) && x>=816 && x<1104 && y>=330 && y<1010)
++        return DM_CHAPTER_CHARACTER;
++    return 0;
++}
++
++static inline int screen_shortcut_contains(int slot,float x,float y,float width,float height) {
++    float rect[4];
++    screen_shortcut_rect(slot,width,height,rect);
++    return x>=rect[0] && x<rect[2] && y>=rect[1] && y<rect[3];
++}
++
++static inline uint32_t screen_shortcut_at(float x,float y,float width,float height,int mode) {
++    if (!(width>0 && height>0)) return 0;
++    for (int i=0;i<SCREEN_SHORTCUT_COUNT;i++) {
++        if (!screen_shortcut_label(i,mode)) continue;
++        float rect[4];
++        screen_shortcut_rect(i,width,height,rect);
++        if (x>=rect[0] && x<rect[2] && y>=rect[1] && y<rect[3])
++            return screen_shortcuts[i].button;
++    }
++    return 0;
++}
++
++static inline int screen_game_point(float px, float py, float width, float height,
++                                    const float rect[4], int *x, int *y) {
++    if (!(width > 0 && height > 0 && rect[2] > 0 && rect[3] > 0)) return 0;
++    float u = (px / width - rect[0]) / rect[2];
++    float v = (py / height - rect[1]) / rect[3];
++    if (!(u >= 0 && u < 1 && v >= 0 && v < 1)) return 0;
++    *x = (int)(u * 1920);
++    *y = (int)(v * 1080);
++    return 1;
++}
++
++// The labels extend outside the enemy card and cover each original glyph.
++static inline void screen_target_rect(int x, int y, int next, int rect[4]) {
++    rect[0]=next?x-20:x-125;
++    rect[1]=y-24;
++    rect[2]=next?x+125:x+20;
++    rect[3]=y+24;
++}
++
++static inline uint32_t screen_target_at(uint64_t anchors, int x, int y) {
++    if (!anchors) return 0;
++    int cy=(int)(anchors&0xffff);
++    for (int next=0;next<2;next++) {
++        int rect[4];
++        screen_target_rect((int)(anchors>>(next?16:32)&0xffff),cy,next,rect);
++        if (x>=rect[0] && x<rect[2] && y>=rect[1] && y<rect[3])
++            return next?DM_BTN_R:DM_BTN_L;
++    }
++    return 0;
++}
++
++enum { HISTORY_TRACK_TOP=235, HISTORY_TRACK_BOTTOM=846 };
++
++static inline int screen_history_track_at(int x,int y) {
++    return x>=155 && x<=245 && y>=HISTORY_TRACK_TOP-30 && y<=HISTORY_TRACK_BOTTOM+30;
++}
++
++static inline unsigned screen_history_track_position(float y,float height,const float pic[4]) {
++    float game_y=(y/height-pic[1])*1080.f/pic[3];
++    float progress=(game_y-HISTORY_TRACK_TOP)/(HISTORY_TRACK_BOTTOM-HISTORY_TRACK_TOP);
++    return (unsigned)lroundf(fminf(1.f,fmaxf(0.f,progress))*1000.f);
++}
++
++typedef struct {
++    float anchor_y, last_y, velocity;
++    int64_t last_ns;
++} screen_history_drag;
++
++static inline float screen_history_speed(screen_history_drag *drag,int begin,float y,float height,int64_t now) {
++    if (begin) {
++        *drag=(screen_history_drag){y,y,0,now};
++        return 0;
++    }
++    float elapsed=(now-drag->last_ns)*1e-9f;
++    if (elapsed<=0 || height<=0) return drag->velocity;
++    if (fabsf(y-drag->anchor_y)<height*.008f || elapsed>.15f) {
++        drag->velocity=0;
++    } else {
++        float current=(y-drag->last_y)/(height*fmaxf(elapsed,.008f));
++        drag->velocity=current*drag->velocity<0?current:drag->velocity*.30f+current*.70f;
++    }
++    drag->last_y=y;
++    drag->last_ns=now;
++    return drag->velocity;
++}
++
++enum { SCREEN_CAMERA_PENDING, SCREEN_CAMERA_PAN, SCREEN_CAMERA_PINCH };
++
++typedef struct {
++    int mode;
++    float x, y, span;
++} screen_camera_gesture;
++
++// Position is relative to the initial midpoint, as on a spring-centered stick.
++// Zoom emits short presses as the span changes, so a stationary pinch stops.
++static inline int screen_camera_update(screen_camera_gesture *gesture, int begin, float height,
++                                       float x0, float y0, float x1, float y1, float *rx, float *ry) {
++    float x=(x0+x1)*.5f, y=(y0+y1)*.5f, span=hypotf(x1-x0,y1-y0);
++    *rx=*ry=0;
++    if (begin) {
++        *gesture=(screen_camera_gesture){SCREEN_CAMERA_PENDING,x,y,span};
++        return 0;
++    }
++    float dx=x-gesture->x, dy=gesture->y-y, distance=hypotf(dx,dy);
++    float spread=span-gesture->span;
++    if (gesture->mode==SCREEN_CAMERA_PENDING && fmaxf(distance,fabsf(spread))>height*.02f)
++        gesture->mode=fabsf(spread)>distance*1.25f?SCREEN_CAMERA_PINCH:SCREEN_CAMERA_PAN;
++    if (gesture->mode==SCREEN_CAMERA_PAN) {
++        if (distance<=height*.015f) return 0;
++        float scale=fmaxf(height*.10f,distance);
++        *rx=dx/scale;
++        *ry=dy/scale;
++    }
++    if (gesture->mode!=SCREEN_CAMERA_PINCH || fabsf(spread)<height*.012f) return 0;
++    gesture->span=span;
++    return spread>0?1:-1;
++}
++
++enum { SCREEN_MENU_NONE, SCREEN_MENU_MAIN, SCREEN_MENU_LOAD, SCREEN_MENU_COMMAND, SCREEN_MENU_ACTION };
++enum { SCREEN_MENU_NO_ACTION, SCREEN_MENU_CONFIRM, SCREEN_MENU_UP, SCREEN_MENU_DOWN };
++
++typedef struct {
++    int scene, expected, target;
++    uint64_t next_check, expires;
++} screen_menu_pending;
++
++static inline int screen_main_row(int x, int y) {
++    if (x <= 710 || x >= 1210 || y < 835 || y >= 968) return -1;
++    return y < 900 ? 0 : 1;
++}
++
++static inline int screen_load_row(int x, int y) {
++    if (x < 0 || x >= 860 || y < 393) return -1;
++    int offset = y - 393;
++    return offset < 157*5 && offset%157 < 140 ? offset/157 : -1;
++}
++
++static inline int screen_battle_row(int x, int y, int rows) {
++    if (x < 90 || x >= 610 || y < 371) return -1;
++    int row = (y - 371) / 60;
++    return row < rows && (y - 371) % 60 < 54 ? row : -1;
++}
++
++// Confirm only if the tapped row is focused on this same, recognized screen.
++// For another row, request one step and prove the expected highlight before
++// moving further. Timeouts, ambiguous highlights and scene changes fail closed.
++static inline int screen_menu_action(screen_menu_pending *pending, int scene, int focus,
++                                     int row, uint64_t now, int retry) {
++    if (retry) {
++        if (!scene || scene != pending->scene || now >= pending->expires || focus != pending->expected) {
++            if (scene == pending->scene && now < pending->expires) {
++                pending->next_check = now + 70000000;
++            } else pending->scene = SCREEN_MENU_NONE;
++            return SCREEN_MENU_NO_ACTION;
++        }
++        row = pending->target;
++    }
++    pending->scene = SCREEN_MENU_NONE;
++    if (!scene || row < 0 || focus < 0) return SCREEN_MENU_NO_ACTION;
++    if (row == focus) return SCREEN_MENU_CONFIRM;
++    int step = row < focus ? -1 : 1;
++    *pending = (screen_menu_pending){scene, focus + step, row, now + 180000000, now + 500000000};
++    return step < 0 ? SCREEN_MENU_UP : SCREEN_MENU_DOWN;
++}
++
++// Dialog button rectangles in game coordinates, also used by the presenter.
++enum { SCREEN_NEW_TOP = 572, SCREEN_NEW_BOTTOM = 658,
++       SCREEN_NEW_BACK_LEFT = 590, SCREEN_NEW_BACK_RIGHT = 930,
++       SCREEN_NEW_START_LEFT = 990, SCREEN_NEW_START_RIGHT = 1330 };
++static inline int screen_new_game_action(int x, int y) {
++    if (y < SCREEN_NEW_TOP || y >= SCREEN_NEW_BOTTOM) return 0;
++    if (x >= SCREEN_NEW_BACK_LEFT && x < SCREEN_NEW_BACK_RIGHT) return -1;
++    if (x >= SCREEN_NEW_START_LEFT && x < SCREEN_NEW_START_RIGHT) return 1;
++    return 0;
++}
+diff --git a/nxnative/dm/android/start_menu_signature.h b/nxnative/dm/android/start_menu_signature.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..7ead3fcc99513be204f6002efd1b9694e2eea014
+--- /dev/null
++++ b/nxnative/dm/android/start_menu_signature.h
+@@ -0,0 +1,60 @@
++// Paired samples for the title, highlighted NEW GAME and LOAD GAME, and load panel heading.
++static const struct { int x, y, dx; } start_strokes[] = {
++    {1235,127,8}, {734,142,8}, {1144,103,8}, {1015,129,8},
++    {561,122,8}, {1413,112,8}, {1134,150,8}, {784,126,8},
++    {1036,151,8}, {1015,99,8}, {1095,144,8}, {889,135,8},
++    {1013,138,8}, {1137,129,8}, {1091,108,8}, {822,115,8},
++    {867,869,8}, {1079,868,8}, {1020,845,8}, {840,886,8},
++    {1009,867,8}, {1050,865,8}, {1066,877,8}, {1053,859,8},
++    {841,879,8}, {1002,881,8}, {1017,850,8}, {866,891,8},
++    {861,888,8}, {839,872,8}, {1079,879,8}, {1120,891,8},
++    {857,941,8}, {817,916,8}, {1059,951,8}, {855,947,8},
++    {1111,923,8}, {1109,937,8}, {1128,933,8}, {1110,915,8},
++    {1061,929,8}, {1016,951,8}, {813,920,8}, {1016,943,8},
++    {1129,910,8}, {855,953,8}, {1107,947,8}, {1059,940,8},
++    {301,164,8}, {245,145,8}, {204,156,8}, {224,108,8},
++    {288,170,8}, {200,169,8}, {225,124,8}, {261,137,8},
++    {336,120,8}, {291,142,8}, {225,118,8}, {273,139,8},
++    {276,144,8}, {219,167,8}, {180,144,8}, {307,146,8},
++};
++
++// Paired glyph samples from the Chinese launch notice and four visible phases
++// of the title prompt. Both notice lines must match.
++static const struct { int x, y, dx; } startup_strokes[][16] = {
++    {
++        {943,444,5}, {938,461,-5}, {987,456,5}, {953,471,5},
++        {919,468,5}, {965,445,-5}, {931,448,-5}, {984,470,-7},
++        {909,461,5}, {950,459,7}, {985,445,5}, {929,457,5},
++        {937,472,-5}, {971,467,5}, {918,457,5}, {971,456,-7},
++    },
++    {
++        {1056,612,7}, {1108,548,-5}, {1203,532,5}, {499,525,-5},
++        {769,648,5}, {916,592,5}, {512,527,5}, {795,542,-5},
++        {1151,628,5}, {738,578,5}, {836,654,-5}, {988,653,7},
++        {953,576,5}, {692,589,5}, {979,616,5}, {1062,541,5},
++    },
++    {
++        {939,944,5}, {754,918,-5}, {684,926,5}, {1001,941,5},
++        {1037,918,5}, {986,941,5}, {707,921,5}, {721,929,5},
++        {683,945,5}, {810,961,7}, {793,960,-5}, {930,960,5},
++        {854,941,5}, {808,939,7}, {831,937,5}, {780,962,5},
++    },
++    {
++        {1237,923,-5}, {1203,940,-5}, {1241,961,5}, {717,953,5},
++        {746,927,5}, {855,924,-5}, {1032,933,5}, {756,963,-5},
++        {1037,918,-7}, {793,922,-5}, {986,941,5}, {775,905,-7},
++        {707,921,7}, {994,919,5}, {700,937,-5}, {817,924,5},
++    },
++    {
++        {939,944,5}, {949,940,-5}, {900,943,-5}, {746,927,5},
++        {959,961,-5}, {1037,918,7}, {986,941,5}, {1246,941,-5},
++        {927,947,5}, {1156,919,5}, {782,963,5}, {732,923,7},
++        {786,902,-5}, {1054,961,5}, {861,949,5}, {1247,950,-7},
++    },
++    {
++        {722,942,-7}, {951,916,-5}, {939,944,5}, {709,930,5},
++        {1126,898,5}, {754,918,-5}, {717,953,5}, {746,927,5},
++        {1032,933,5}, {826,906,7}, {1037,918,-7}, {986,941,5},
++        {693,919,-5}, {707,921,5}, {994,919,5}, {721,929,5},
++    },
++};
+diff --git a/nxnative/dm/android/target_hint_signature.h b/nxnative/dm/android/target_hint_signature.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..09136665c9e3c78864381b46b680195f09f82856
+--- /dev/null
++++ b/nxnative/dm/android/target_hint_signature.h
+@@ -0,0 +1,35 @@
++#pragma once
++#include <stdint.h>
++
++enum { TARGET_X0=500, TARGET_Y0=250, TARGET_W=920, TARGET_H=330 };
++
++// Locate the paired controller glyphs on the enemy card. Match the flat
++// outline and dark backing as well as the different letter strokes.
++static inline int target_hint_letter(const uint8_t *p, int stride, int next) {
++    int dark=p[-10];
++    if (dark>86 || p[-14*stride]<dark+44 || p[14*stride]<dark+44) return 0;
++    int points=0;
++    for (int x=-9;x<=9;x+=6) {
++        points+=p[-14*stride+x]>dark+35;
++        points+=p[14*stride+x]>dark+35;
++    }
++    if (points<6) return 0;
++    int stem=next?-6:-4;
++    return p[-4*stride+stem]>dark+75 && p[4*stride+stem]>dark+75 &&
++           p[(next?0:8*stride)+2]>dark+75 &&
++           p[-4*stride+9]<dark+36 && p[4*stride+10]<dark+36;
++}
++
++static inline uint64_t target_hint_find(const uint8_t pixels[TARGET_W*TARGET_H]) {
++    for (int y=16;y<TARGET_H-16;y++) {
++        const uint8_t *row=pixels+y*TARGET_W;
++        for (int x=18;x<TARGET_W-222;x++) {
++            if (!target_hint_letter(row+x,TARGET_W,0)) continue;
++            for (int r=x+188;r<=x+202;r++)
++                if (target_hint_letter(row+r,TARGET_W,1))
++                    return ((uint64_t)(x+TARGET_X0)<<32) |
++                           ((uint64_t)(r+TARGET_X0)<<16) | (uint32_t)(y+TARGET_Y0);
++        }
++    }
++    return 0;
++}
+diff --git a/nxnative/dm/host/dm_input.h b/nxnative/dm/host/dm_input.h
+index a938f2ad2f4b4419451318a52afef38f1f4d154b..fba2ef8f6003c9243bc7f77cb6b55767e6e63e12 100644
+--- a/nxnative/dm/host/dm_input.h
++++ b/nxnative/dm/host/dm_input.h
+@@ -10,8 +10,30 @@ enum {
+     DM_BTN_LEFT = 1u << 12, DM_BTN_UP = 1u << 13, DM_BTN_RIGHT = 1u << 14, DM_BTN_DOWN = 1u << 15,
+ };
+ #define DM_BTN_SHAKE (1ull << 63)   // not an NpadButton: the controller is shaken while set (its six-axis sensor, hle_hid.c); never reaches the game's buttons
++enum { DM_SHORTCUT_DEFAULT, DM_SHORTCUT_STORY, DM_SHORTCUT_BATTLE, DM_SHORTCUT_MODES };
++enum { DM_STORY_MOVE_DEFAULT, DM_STORY_MOVE_WALK, DM_STORY_MOVE_RUN };
++void dm_story_touch_move(int mode);
++int dm_story_cloud_move_uses_right(void);
++int dm_story_dialogue_auto(void); // -1 outside dialogue, otherwise the game's auto-play setting.
++void dm_story_dialogue_toggle_auto(void);
++enum { DM_BATTLE_PAUSE_INACTIVE, DM_BATTLE_CAN_PAUSE, DM_BATTLE_CAN_RESUME };
++int dm_battle_pause_mode(void);
++void dm_battle_pause_request(int mode);
++int dm_battle_result_ready(void);
++int dm_battle_result_touch(void);
++enum { DM_CHAPTER_CHARACTER=1, DM_CHAPTER_MENU=2 };
++unsigned dm_chapter_selection_state(void);
++void dm_chapter_request(unsigned action);
++enum {
++    DM_CHART_HELP=1, DM_CHART_JUMP=2,
++    DM_CHART_HINT_LEFT=1619, DM_CHART_HINT_RIGHT=1850,
++    DM_CHART_HINT_TOP=35, DM_CHART_HINT_SPLIT=86, DM_CHART_HINT_BOTTOM=133,
++};
++unsigned dm_story_chart_hints(void);
++void dm_story_chart_zoom(int span_delta); // Change in finger spread, in 1/10000 of display height.
+ #define DM_STICK_MAX 32767
+ void dm_input_set(uint64_t buttons, int32_t lx, int32_t ly, int32_t rx, int32_t ry);
++void dm_touch_zoom_step(int direction);   // positive = zoom in, negative = zoom out, zero = release
+ uint64_t dm_input_samples(void);   // Cumulative number of times the game has sampled the controller
+ // Physical controller path (Mac GameController, DM_KEYS / DM_CTL): stored separately from the keyboard / touch input; when the game reads player 1, buttons are
+ // ORed bitwise and each stick axis takes whichever source is deflected more. All 0 when no controller is connected, so values are bit-for-bit the same as before.
+diff --git a/nxnative/dm/host/hle_hid.c b/nxnative/dm/host/hle_hid.c
+index e8aae38e8ece97bacf156abc06fe71b52495b5a3..cf7ea111a47b4f53e2a57d353ff55587e9b7f9fa 100644
+--- a/nxnative/dm/host/hle_hid.c
++++ b/nxnative/dm/host/hle_hid.c
+@@ -46,6 +46,38 @@ static void shake_note(void) {
+     if (on) { if (t >= atomic_load(&g_shake_end)) atomic_store(&g_shake_t0, t); atomic_store(&g_shake_end, UINT64_MAX); }
+     else { uint64_t t0 = atomic_load(&g_shake_t0); atomic_store(&g_shake_end, t0 + ((t - t0) / SHAKE_CYCLE_NS + 1) * SHAKE_CYCLE_NS); }
+ }
++void dm_touch_button(uint64_t bit) { atomic_fetch_or(&g_latch, bit); }
++static _Atomic uint64_t touch_zoom;
++void dm_touch_zoom_step(int direction) {
++    // The direction and expiry travel together. A reversal replaces the old
++    // press, and the trigger releases even if Android stops sending motion.
++    uint64_t end=direction?now_ns()/1000000+50:0;
++    atomic_store(&touch_zoom,(end<<1)|(direction>0));
++}
++static _Atomic uint64_t touch_scroll, touch_scroll_origin;
++void dm_touch_history_scroll(int32_t axis,unsigned ms) {
++    uint64_t now=now_ns()/1000000;
++    uint64_t old=atomic_load(&touch_scroll);
++    if (!axis || !ms) {
++        atomic_store(&touch_scroll,0);
++        return;
++    }
++    if (now>=(old>>16) || ((int16_t)old<0)!=(axis<0))
++        atomic_store(&touch_scroll_origin,now);
++    atomic_store(&touch_scroll,((now+ms)<<16)|(uint16_t)axis);
++}
++
++static int32_t touch_history_axis(void) {
++    uint64_t scroll=atomic_load(&touch_scroll),now=now_ns()/1000000;
++    if (now>=(scroll>>16)) return 0;
++    int axis=(int16_t)scroll;
++    // The game's history treats stick directions as discrete presses.
++    // Insert a neutral interval between presses to avoid its long auto-repeat delay.
++    unsigned rate=(unsigned)(axis<0?-axis:axis);
++    unsigned period=415-333*rate/DM_STICK_MAX;
++    uint64_t start=atomic_load(&touch_scroll_origin);
++    return now>=start && (now-start)%period<46 ? (axis>0?DM_STICK_MAX:-DM_STICK_MAX):0;
++}
+ void dm_input_set(uint64_t buttons, int32_t lx, int32_t ly, int32_t rx, int32_t ry) {
+     uint64_t old = atomic_exchange(&g_btn, buttons); atomic_fetch_or(&g_latch, buttons & ~old); atomic_store(&g_axes, pack(lx, ly, rx, ry));
+     shake_note();
+@@ -252,7 +284,14 @@ static void fill(NpadState *s, uint32_t id, uint32_t style) {
+     // Player 1: the keyboard / touch path, its controller path and those of the players merged into it; another player: its own controller path
+     uint32_t src = pl ? 1u << pl : 1u | merged_players();
+     uint64_t b = 0; int32_t a[4] = {0};
+-    if (!pl) { b = atomic_load(&g_btn) | atomic_exchange(&g_latch, 0); uint64_t k = atomic_load(&g_axes); for (int i = 0; i < 4; i++) a[i] = ax(k, i); }
++    if (!pl) {
++        b=atomic_load(&g_btn)|atomic_exchange(&g_latch,0);
++        uint64_t zoom=atomic_load(&touch_zoom);
++        if (zoom && now_ns()/1000000<(zoom>>1)) b|=(zoom&1)?DM_BTN_ZR:DM_BTN_ZL;
++        uint64_t k=atomic_load(&g_axes);
++        for (int i=0;i<4;i++) a[i]=ax(k,i);
++        if (!a[1]) a[1]=touch_history_axis();
++    }
+     for (int p = 0; p < DM_PLAYERS; p++) if (src >> p & 1) {
+         b |= atomic_load(&g_pad_btn[p]) | atomic_exchange(&g_pad_latch[p], 0);
+         uint64_t v = atomic_load(&g_pad_axes[p]); for (int i = 0; i < 4; i++) a[i] = pick(a[i], ax(v, i));
+diff --git a/nxnative/dm/host/probe.c b/nxnative/dm/host/probe.c
+index 00ed91e46a08720868dcd2a4a6e2d5bf55536a4a..ee3b92006bd9a22a91830c60fcb89e52be526afe 100644
+--- a/nxnative/dm/host/probe.c
++++ b/nxnative/dm/host/probe.c
+@@ -1,6 +1,7 @@
+ // Probes DM_PROBE: when the debugger needs a system authorization prompt on the Mac, use this to print registers and a backtrace at a guest address.
+ #include "dm.h"
+ #include "dm_uc.h"
++#include "dm_input.h"
+ #include <TargetConditionals.h>
+ #include <signal.h>
+ #include <dlfcn.h>
+@@ -17,11 +18,12 @@
+ #include <string.h>
+ #include <stdlib.h>
+ #include <stdio.h>
++#include <math.h>
+ void crash_set_trap_hook(int (*fn)(ucontext_t *uc));
+ #if !TARGET_OS_IPHONE
+ // Syntax module:offset[@x0 offset]. Put a brk at the guest address; on hit print x0..x3 (and the readable strings they point to) and a backtrace, then execute the original instruction from a trampoline slot and jump back.
+ // The trampoline borrows x16: place probes only at function entries or at points where x16 is dead; the original instruction must not be PC-relative (adr/adrp/b/bl/ldr literal/cbz...).
+-#define MAX_PROBE 16
++#define MAX_PROBE 64
+ typedef void (*probe_fn)(ucontext_t *uc);
+ static struct { uint64_t at; uint32_t *slot; unsigned hits; char name[40]; long dump, dpost; probe_fn fn; int freg; long foff; uint64_t fval; int hreg; } g_probe[MAX_PROBE];   // dpost: @*xN+off+dpost
+ 
+@@ -109,7 +111,12 @@ static int probe_hit(ucontext_t *uc) {   // Registered by probe_install with the
+     uint64_t pc = DM_UC_SS(uc)->__pc;
+     for (int i = 0; i < g_nprobe; i++) if (g_probe[i].at == pc) {
+         probe_dump_once();
+-        if (g_probe[i].fn) { g_probe[i].hits++; g_probe[i].fn(uc); DM_UC_SS(uc)->__pc = (uint64_t)g_probe[i].slot; return 1; }
++        if (g_probe[i].fn) {
++            g_probe[i].hits++;
++            g_probe[i].fn(uc);
++            if (DM_UC_SS(uc)->__pc == pc) DM_UC_SS(uc)->__pc = (uint64_t)g_probe[i].slot;
++            return 1;
++        }
+         if (g_probe[i].freg >= 0) {   // ?xN=value / ?[xN+offset]=value: pass through silently when it does not match
+             uint64_t v = DM_UC_SS(uc)->__x[g_probe[i].freg]; vm_size_t g = 0;
+             if (g_probe[i].foff >= 0 && vm_read_overwrite(mach_task_self(), v + g_probe[i].foff, 8, (vm_address_t)&v, &g)) v = ~g_probe[i].fval;
+@@ -170,6 +177,1277 @@ static void probe_add(module_t *m, uint64_t off, long dump, probe_fn fn) {
+     g_nprobe++;
+ }
+ 
++#if defined(DM_ANDROID)
++static _Atomic uint64_t save_touch_event;
++static _Atomic uint64_t save_touch_tick;
++static _Atomic int save_touch_ready;
++static uintptr_t save_touch_main;
++
++static _Atomic uint64_t story_contact_tick, story_contact_tap;
++static _Atomic uint64_t story_dialogue_tick, story_dialogue_tap, story_dialogue_state, story_dialogue_auto_tap;
++static _Atomic int story_move_mode;
++
++void dm_story_touch_move(int mode) {
++    atomic_store_explicit(&story_move_mode,mode,memory_order_relaxed);
++}
++
++static void story_move_probe(ucontext_t *uc) {
++    int mode=atomic_load_explicit(&story_move_mode,memory_order_relaxed);
++    static int last;
++    if (mode!=last && getenv("DM_STORY_TOUCH_DEBUG"))
++        LOG("[story touch] movement mode %d",mode);
++    last=mode;
++    if (mode==DM_STORY_MOVE_DEFAULT) {
++        DM_UC_SS(uc)->__pc=save_touch_main+((DM_UC_SS(uc)->__x[0]&1)?0x23e7f4:0x23e818);
++        return;
++    }
++    // Replace only the movement routine's run flag after its normal eligibility checks.
++    *(uint32_t *)(DM_UC_SS(uc)->__sp+8)=mode==DM_STORY_MOVE_RUN;
++    DM_UC_SS(uc)->__pc=save_touch_main+0x23e804;
++}
++static _Atomic uint64_t story_cloud_state, story_cloud_tap;
++// Native Cloud update and label formatting run on the game thread.
++static struct {
++    uintptr_t cloud, word;
++    uint64_t tick;
++} story_cloud_use, story_cloud_pending;
++
++static uint64_t story_cloud_current(uint64_t now) {
++    uint64_t state=atomic_load(&story_cloud_state);
++    return state && now-(state>>1)<120?state:0;
++}
++
++int dm_story_cloud_move_uses_right(void) {
++    return story_cloud_current(now_ns()/1000000)&1;
++}
++
++int dm_story_cloud_touch(int x,int y) {
++    uint64_t now=now_ns()/1000000;
++    if (!story_cloud_current(now)) return 0;
++    atomic_store(&story_cloud_tap,(now<<32)|((uint64_t)(unsigned)x<<16)|(unsigned)y);
++    return 1;
++}
++
++static void story_cloud_touch_probe(ucontext_t *uc) {
++    uintptr_t cloud=DM_UC_SS(uc)->__x[19];
++    if (*(const uintptr_t *)cloud!=save_touch_main+0x10cb248) return;
++    uint64_t now=now_ns()/1000000;
++    // The selected Cloud stick takes over keyword navigation while Cloud is open.
++    unsigned move_uses_right=*(const uint8_t *)(save_touch_main+0x1810e42)==0;
++    atomic_store(&story_cloud_state,(now<<1)|move_uses_right);
++    uintptr_t selected=*(const uintptr_t *)(cloud+0x170);
++    uint64_t tap=atomic_exchange(&story_cloud_tap,0);
++    extern void dm_screen_button(uint64_t);
++    if (!tap) {
++        if (selected && story_cloud_pending.cloud==cloud && story_cloud_pending.word==selected &&
++            now-story_cloud_pending.tick<120 && story_cloud_use.cloud==cloud &&
++            story_cloud_use.word==selected && now-story_cloud_use.tick<120) {
++            story_cloud_pending.word=0;
++            dm_screen_button(DM_BTN_A);
++            LOG("[cloud touch] used word %d",*(const int *)(selected+0x1b8));
++        }
++        return;
++    }
++    story_cloud_pending.word=0;
++    if ((uint32_t)now-(uint32_t)(tap>>32)>=120) return;
++    uintptr_t begin=*(const uintptr_t *)(cloud+0x150),end=*(const uintptr_t *)(cloud+0x158);
++    if (!begin || end<=begin || end-begin>64*sizeof(uintptr_t) || (end-begin)%sizeof(uintptr_t)) return;
++    float x=(float)((tap>>16)&0xffff)-960.f,y=(float)(tap&0xffff)-540.f;
++    uintptr_t target=0;
++    for (uintptr_t entry=begin;entry<end;entry+=sizeof(uintptr_t)) {
++        uintptr_t word=*(const uintptr_t *)entry;
++        if (!word) continue;
++        const float *rect=(const float *)(word+0xcc);
++        if (getenv("DM_STORY_TOUCH_DEBUG"))
++            LOG("[cloud touch] word %d bounds %.0f,%.0f..%.0f,%.0f tap %.0f,%.0f",
++                *(const int *)(word+0x1b8),rect[0],rect[1],rect[2],rect[3],x,y);
++        if (!(rect[2]>rect[0] && rect[3]>rect[1] && x>=rect[0]-10.f && x<=rect[2]+10.f &&
++              y>=rect[1]-10.f && y<=rect[3]+10.f)) continue;
++        if (target) return;
++        target=word;
++    }
++    if (!target) return;
++    if (target!=selected) {
++        DM_UC_SS(uc)->__x[0]=cloud;
++        DM_UC_SS(uc)->__x[1]=target;
++        DM_UC_SS(uc)->__x[2]=1;
++        DM_UC_SS(uc)->__x[3]=1;
++        DM_UC_SS(uc)->__lr=save_touch_main+0x25cfb4;
++        DM_UC_SS(uc)->__pc=save_touch_main+0x25c704;
++    }
++    if (*(const uintptr_t *)(target+0x2e0)) {
++        dm_screen_button(DM_BTN_X);
++        LOG("[cloud touch] thought about word %d",*(const int *)(target+0x1b8));
++        return;
++    }
++    story_cloud_pending.cloud=cloud;
++    story_cloud_pending.word=target;
++    story_cloud_pending.tick=now;
++}
++
++// The unread bars and the adjacent controller glyph are separate native draws.
++static _Atomic uint64_t story_cloud_gauge;
++
++int dm_story_cloud_gauge_touch(int x,int y) {
++    uint64_t now=now_ns()/1000000;
++    uint64_t gauge=atomic_load(&story_cloud_gauge);
++    if (!gauge || now-(gauge>>32)>=120) return 0;
++    if (x<(int)((gauge>>16)&0xffff)-60 || x>(int)((gauge>>16)&0xffff)+26 ||
++        y<(int)(gauge&0xffff)-28 || y>(int)(gauge&0xffff)+28) return 0;
++    if (story_cloud_current(now)) return 1;
++    extern void dm_screen_button(uint64_t);
++    dm_screen_button(DM_BTN_X);
++    LOG("[cloud touch] opened from unread indicator");
++    return 1;
++}
++
++static void story_cloud_gauge_probe(ucontext_t *uc) {
++    extern int dm_screen_pad_enabled(void);
++    if (dm_screen_pad_enabled()) {
++        atomic_store(&story_cloud_gauge,0);
++        return;
++    }
++    uintptr_t hud=DM_UC_SS(uc)->__x[19], sprite=DM_UC_SS(uc)->__x[20];
++    const uint32_t *counts=(const uint32_t *)(hud+0x100);
++    const float *position=(const float *)(sprite+0x1b0);
++    float x=position[0]+960.f,y=position[1]+540.f;
++    unsigned alpha=DM_UC_SS(uc)->__x[8]&0xff;
++    DM_UC_SS(uc)->__x[8]=0; // The following store changes only the glyph's alpha.
++    if (alpha>16 && (counts[0] || counts[1] || counts[3] || counts[4]) &&
++        x>1600.f && x<1920.f && y>0.f && y<200.f)
++        atomic_store(&story_cloud_gauge,((now_ns()/1000000)<<32)|
++                                       ((uint64_t)(unsigned)x<<16)|(unsigned)y);
++    else
++        atomic_store(&story_cloud_gauge,0);
++}
++
++static void story_cloud_actor_hint_probe(ucontext_t *uc) {
++    extern int dm_screen_pad_enabled(void);
++    if (dm_screen_pad_enabled()) return;
++    uintptr_t cloud=DM_UC_SS(uc)->__x[19];
++    story_cloud_use.cloud=cloud;
++    story_cloud_use.word=*(const uintptr_t *)(cloud+0x170);
++    story_cloud_use.tick=now_ns()/1000000;
++    if (DM_UC_SS(uc)->__x[1]==save_touch_main+0x56157e)
++        DM_UC_SS(uc)->__x[1]+=6; // Use the %s suffix of the game's icon-and-label format.
++}
++
++static void story_cloud_word_hint_probe(ucontext_t *uc) {
++    extern int dm_screen_pad_enabled(void);
++    // The label is appended separately after the controller glyph.
++    if (!dm_screen_pad_enabled()) DM_UC_SS(uc)->__pc=save_touch_main+0x25e38c;
++}
++
++int dm_story_contact_touch(int x,int y) {
++    uint64_t tick=atomic_load(&story_contact_tick),now=now_ns()/1000000;
++    if (!tick || now-tick>=120) return 0;
++    atomic_store(&story_contact_tap,(now<<32)|((uint64_t)(unsigned)x<<16)|(unsigned)y);
++    return 1;
++}
++
++int dm_story_dialogue_auto(void) {
++    uint64_t state=atomic_load(&story_dialogue_state);
++    if (!state || now_ns()/1000000-(state>>1)>=120) return -1;
++    return state&1;
++}
++
++void dm_story_dialogue_toggle_auto(void) {
++    if (dm_story_dialogue_auto()>=0) atomic_store(&story_dialogue_auto_tap,now_ns()/1000000);
++}
++
++int dm_story_dialogue_touch(void) {
++    uint64_t tick=atomic_load(&story_dialogue_tick),now=now_ns()/1000000;
++    if (!tick || now-tick>=120) return 0;
++    atomic_store(&story_dialogue_tap,now);
++    return 1;
++}
++
++static void story_contact_input_probe(ucontext_t *uc) {
++    uintptr_t site=DM_UC_SS(uc)->__pc-save_touch_main;
++    // The original conditional branch cannot run from the probe trampoline.
++    DM_UC_SS(uc)->__pc=save_touch_main+
++        ((DM_UC_SS(uc)->__x[0]&1)?site+4:0x23fd90);
++    uintptr_t player=DM_UC_SS(uc)->__x[19];
++    uintptr_t contact=*(const uintptr_t *)(player+0x11f0);
++    uintptr_t link=*(const uintptr_t *)(player+0x11f8);
++    if (!contact || !link || !*(const uintptr_t *)(player+0x1208)) return;
++    uintptr_t actor=link-0x970; // The game populates this link from the selected actor.
++    if (*(const uintptr_t *)(actor+0x978)!=contact) return;
++    uintptr_t vt=*(const uintptr_t *)actor;
++    if (vt<save_touch_main || vt>save_touch_main+0x10e0000) return;
++    uintptr_t pass_fn=*(const uintptr_t *)(vt+0x170);
++    if (pass_fn<save_touch_main || pass_fn>=save_touch_main+0x451138) return;
++    const uint32_t *pass_code=(const uint32_t *)pass_fn;
++    if ((pass_code[0]&0xffe0001f)!=0x52800000 || pass_code[1]!=0xd65f03c0) return;
++    unsigned pass=(pass_code[0]>>5)&0xffff;
++    uint64_t now=now_ns()/1000000;
++    atomic_store(&story_contact_tick,now);
++    uint64_t tap=atomic_exchange(&story_contact_tap,0);
++    if (!tap || (uint32_t)now-(uint32_t)(tap>>32)>=120) return;
++    uintptr_t graphics=**(const uintptr_t *const *)(save_touch_main+0x10e37b8);
++    uintptr_t passes=graphics?*(const uintptr_t *)(graphics+0x40):0;
++    if (!passes) return;
++    uintptr_t begin=*(const uintptr_t *)(passes+0x18),end=*(const uintptr_t *)(passes+0x20);
++    const unsigned ui_pass=0x5b;
++    unsigned last=pass>ui_pass?pass:ui_pass;
++    if (!begin || end<=begin || (end-begin)/0xb90<=last) return;
++    const float *scene=(const float *)(begin+pass*0xb90+0x100);
++    const float *ui=(const float *)(begin+ui_pass*0xb90+0x140);
++    const float *position=(const float *)(actor+8);
++    float scale=*(const float *)(actor+0x1038);
++    if (!(scale>0.f && scale<16.f)) return;
++    // The caption uses the actor's model height and stage scale.
++    float model_height=*(const float *)(actor+0x338);
++    if (model_height>=0)
++        model_height*=*(const float *)(actor+0x3c);
++    else
++        model_height=*(const float *)(actor+0xfe4);
++    if (!(model_height>=100.f && model_height<=250.f)) model_height=180.f;
++    float screen[2][2];
++    for (int endpoint=0;endpoint<2;endpoint++) {
++        float world_y=position[1]+endpoint*model_height*scale;
++        float view[4];
++        for (int i=0;i<4;i++)
++            view[i]=scene[i]*position[0]+scene[4+i]*world_y+scene[8+i]*position[2]+scene[12+i];
++        float w=ui[3]*view[0]+ui[7]*view[1]+ui[11]*view[2]+ui[15]*view[3];
++        if (!isfinite(w) || fabsf(w)<1e-6f) return;
++        for (int i=0;i<2;i++)
++            screen[endpoint][i]=(ui[i]*view[0]+ui[4+i]*view[1]+ui[8+i]*view[2]+ui[12+i]*view[3])/w;
++    }
++    float x=(tap>>16)&0xffff,y=tap&0xffff;
++    float height=fabsf(screen[1][1]-screen[0][1]);
++    float half_width=fmaxf(55.f,height*.19f);
++    float cx=960.f+(screen[1][0]+screen[0][0])*.5f;
++    float top=540.f+fminf(screen[1][1],screen[0][1])-65.f;
++    float bottom=540.f+fmaxf(screen[1][1],screen[0][1])+25.f;
++    if (getenv("DM_STORY_TOUCH_DEBUG"))
++        LOG("[story touch] candidate x %.0f width %.0f y %.0f..%.0f tap %.0f,%.0f",
++            cx,2.f*half_width,top,bottom,x,y);
++    if (!(fabsf(x-cx)<=half_width && y>=top && y<=bottom)) return;
++    DM_UC_SS(uc)->__x[0]=1;
++    DM_UC_SS(uc)->__pc=save_touch_main+site+4;
++    LOG("[story touch] confirmed native contact at (%u,%u)",
++        (unsigned)((tap>>16)&0xffff),(unsigned)(tap&0xffff));
++}
++
++static void story_dialogue_auto_state_probe(ucontext_t *uc) {
++    (void)uc;
++    uint64_t now=now_ns()/1000000;
++    // The native shortcut and Options use this same dialogue setting.
++    uint8_t *auto_play=(uint8_t *)(save_touch_main+0x1810e40);
++    uint64_t tap=atomic_exchange(&story_dialogue_auto_tap,0);
++    if (tap && now-tap<120) {
++        *auto_play=!*auto_play;
++        LOG("[story touch] auto-play %s",*auto_play?"on":"off");
++    }
++    atomic_store(&story_dialogue_state,(now<<1)|(*auto_play!=0));
++}
++
++static void story_dialogue_input_probe(ucontext_t *uc) {
++    uint64_t now=now_ns()/1000000;
++    atomic_store(&story_dialogue_tick,now);
++    uint64_t tap=atomic_exchange(&story_dialogue_tap,0);
++    if (tap && now-tap<120) {
++        DM_UC_SS(uc)->__x[0]=1;
++        LOG("[story touch] advanced native dialogue");
++    }
++    DM_UC_SS(uc)->__pc=save_touch_main+((DM_UC_SS(uc)->__x[0]&1)?0x278cbc:0x278cd0);
++}
++
++static _Atomic uint64_t story_chart_state, story_chart_event;
++static _Atomic uint64_t story_chart_zoom_event;
++
++void dm_story_chart_zoom(int span_delta) {
++    if (!span_delta) return;
++    uint64_t now=now_ns()/1000000, event=atomic_load(&story_chart_zoom_event);
++    uint64_t next;
++    do {
++        int pending=(uint32_t)now-(uint32_t)(event>>32)<120?(int32_t)event:0;
++        next=(now<<32)|(uint32_t)(pending+span_delta);
++    } while (!atomic_compare_exchange_weak(&story_chart_zoom_event,&event,next));
++}
++
++static void story_chart_zoom_probe(ucontext_t *uc) {
++    uint64_t event=atomic_exchange(&story_chart_zoom_event,0);
++    if (!event || (uint32_t)(now_ns()/1000000)-(uint32_t)(event>>32)>=120) return;
++    float delta=(int32_t)event*.00012f;
++    float native_step;
++    memcpy(&native_step,&DM_UC_V(uc)[8],sizeof native_step);
++    native_step+=delta;
++    memcpy(&DM_UC_V(uc)[8],&native_step,sizeof native_step);
++    if (getenv("DM_STORY_TOUCH_DEBUG"))
++        LOG("[chart touch] pinch %.4f at native zoom %.3f",delta,
++            *(const float *)(DM_UC_SS(uc)->__x[0]+0x28));
++}
++
++
++unsigned dm_story_chart_hints(void) {
++    uint64_t state=atomic_load(&story_chart_state);
++    return state && now_ns()/1000000-(state>>2)<120?(unsigned)(state&3):0;
++}
++
++int dm_story_chart_touch(int x,int y) {
++    if (!dm_story_chart_hints()) return 0;
++    uint64_t now=now_ns()/1000000;
++    atomic_store(&story_chart_event,(now<<32)|((uint64_t)(unsigned)x<<16)|(unsigned)y);
++    return 1;
++}
++
++static int story_chart_project(const float *view,const float *projection,const float point[3],
++                               float screen[2]) {
++    float eye[4],clip[4];
++    for (int i=0;i<4;i++)
++        eye[i]=view[i]*point[0]+view[4+i]*point[1]+view[8+i]*point[2]+view[12+i];
++    for (int i=0;i<4;i++)
++        clip[i]=projection[i]*eye[0]+projection[4+i]*eye[1]+projection[8+i]*eye[2]+projection[12+i]*eye[3];
++    if (!(clip[3]>0.f)) return 0;
++    screen[0]=960.f*(1.f+clip[0]/clip[3]);
++    screen[1]=540.f*(1.f-clip[1]/clip[3]);
++    return isfinite(screen[0]) && isfinite(screen[1]);
++}
++
++static void story_chart_touch_probe(ucontext_t *uc) {
++    uintptr_t chart=DM_UC_SS(uc)->__x[19];
++    if (*(const uintptr_t *)chart!=save_touch_main+0x10ca938) return;
++    uint64_t now=now_ns()/1000000;
++    uintptr_t selected=*(const uintptr_t *)(chart+0x160);
++    int can_jump=selected && !(*(const uint32_t *)(selected+0x40)>>31);
++    atomic_store(&story_chart_state,(now<<2)|DM_CHART_HELP|(can_jump?DM_CHART_JUMP:0));
++    uint64_t tap=atomic_exchange(&story_chart_event,0);
++    if (!tap || (uint32_t)now-(uint32_t)(tap>>32)>=120) return;
++    float x=(tap>>16)&0xffff,y=tap&0xffff;
++    extern void dm_screen_button(uint64_t);
++    if (x>=DM_CHART_HINT_LEFT && x<DM_CHART_HINT_RIGHT &&
++        y>=DM_CHART_HINT_TOP && y<DM_CHART_HINT_BOTTOM) {
++        if (y<DM_CHART_HINT_SPLIT) {
++            dm_screen_button(DM_BTN_ZR);
++            LOG("[chart touch] help");
++        } else if (can_jump) {
++            dm_screen_button(DM_BTN_A);
++            LOG("[chart touch] jump from hint");
++        }
++        return;
++    }
++    uintptr_t begin=*(const uintptr_t *)(chart+0x118),end=*(const uintptr_t *)(chart+0x120);
++    if (!begin || end<=begin || end-begin>256*sizeof(uintptr_t) || (end-begin)%sizeof(uintptr_t)) return;
++    uintptr_t graphics=**(const uintptr_t *const *)(save_touch_main+0x10e37b8);
++    uintptr_t passes=graphics?*(const uintptr_t *)(graphics+0x40):0;
++    if (!passes) return;
++    const unsigned chart_pass=0x61;
++    uintptr_t passes_begin=*(const uintptr_t *)(passes+0x18),passes_end=*(const uintptr_t *)(passes+0x20);
++    if (!passes_begin || passes_end<=passes_begin || (passes_end-passes_begin)/0xb90<=chart_pass) return;
++    const float *view=(const float *)(passes_begin+chart_pass*0xb90),*projection=view+0x80/sizeof(float);
++    uintptr_t target=0;
++    for (uintptr_t entry=begin;entry<end;entry+=sizeof(uintptr_t)) {
++        uintptr_t node=*(const uintptr_t *)entry;
++        if (!node || !*(const uint8_t *)(node+0xb72)) continue;
++        const float *rect=(const float *)(node+0xb54);
++        const float near[3]={rect[0],rect[1],rect[5]},far[3]={rect[3],rect[4],rect[5]};
++        float a[2],b[2];
++        if (!story_chart_project(view,projection,near,a) || !story_chart_project(view,projection,far,b)) continue;
++        if (getenv("DM_STORY_TOUCH_DEBUG"))
++            LOG("[chart touch] node %d bounds %.0f,%.0f..%.0f,%.0f tap %.0f,%.0f",
++                *(const int *)(node+0x28),a[0],a[1],b[0],b[1],x,y);
++        if (x<fminf(a[0],b[0])-8.f || x>fmaxf(a[0],b[0])+8.f ||
++            y<fminf(a[1],b[1])-8.f || y>fmaxf(a[1],b[1])+8.f) continue;
++        if (target) return;
++        target=node;
++    }
++    if (!target) return;
++    if (target==selected) {
++        if (*(const uint32_t *)(target+0x40)>>31) return;
++        dm_screen_button(DM_BTN_A);
++        LOG("[chart touch] jump from node %d",*(const int *)(target+0x28));
++    } else {
++        const float *center=(const float *)(target+0x30);
++        float *camera=(float *)(chart+0x108);
++        camera[0]=center[0];
++        camera[1]=center[1];
++        LOG("[chart touch] centered node %d",*(const int *)(target+0x28));
++    }
++}
++
++int dm_save_touch(int x, int y) {
++    if (!atomic_load(&save_touch_ready)) return 0;
++    uint64_t now=now_ns()/1000000,tick=atomic_load(&save_touch_tick);
++    if (!tick || now-tick>=120) return 0;
++    if (x>=0 && x<1920 && y>=0 && y<1080)
++        atomic_store(&save_touch_event, (now << 32) |
++                                        ((uint64_t)(unsigned)x << 16) | (unsigned)y);
++    return 1;
++}
++
++enum { TOUCH_PAUSE=1, TOUCH_OPTION, TOUCH_YESNO, TOUCH_MANUAL, TOUCH_CHOICE };
++static _Atomic uint64_t system_touch_tick[TOUCH_CHOICE+1], pause_touch_event;
++
++int dm_pause_touch(int x,int y) {
++    if (x<0 || x>=1920 || y<0 || y>=1080) return 0;
++    static const int priority[]={TOUCH_YESNO,TOUCH_CHOICE,TOUCH_MANUAL,TOUCH_OPTION,TOUCH_PAUSE};
++    uint64_t now=now_ns()/1000000;
++    for (size_t i=0;i<sizeof priority/sizeof priority[0];i++) {
++        unsigned kind=priority[i];
++        uint64_t tick=atomic_load(&system_touch_tick[kind]);
++        if (!tick || now-tick>=120) continue;
++        atomic_store(&pause_touch_event,(now<<32)|((uint64_t)kind<<28)|
++                                        ((uint64_t)(unsigned)x<<14)|(unsigned)y);
++        return 1;
++    }
++    return 0;
++}
++
++static void select_native_list_row(ucontext_t *uc,uintptr_t list,int *selected,int target,uintptr_t resume) {
++    if (*selected==target) {
++        DM_UC_SS(uc)->__pc=resume;
++        return;
++    }
++    *selected=target;
++    DM_UC_SS(uc)->__x[0]=list;
++    DM_UC_SS(uc)->__lr=resume;
++    DM_UC_SS(uc)->__pc=save_touch_main+0x24c3e8;
++}
++
++static uint64_t take_system_touch(int kind) {
++    uint64_t now=now_ns()/1000000;
++    atomic_store(&system_touch_tick[kind],now);
++    uint64_t event=atomic_load(&pause_touch_event);
++    if (!event || ((event>>28)&15)!=(unsigned)kind ||
++        !atomic_compare_exchange_strong(&pause_touch_event,&event,0) ||
++        (uint32_t)now-(uint32_t)(event>>32)>=120) return 0;
++    return event;
++}
++
++static uintptr_t option_refresh_list;
++
++static void touch_game_option(ucontext_t *uc,uintptr_t parent,uintptr_t list,
++                              uintptr_t row,int *selected,int target,int x,uintptr_t resume) {
++    const uintptr_t *options=*(const uintptr_t *const *)(parent+0x100);
++    const uintptr_t *end=*(const uintptr_t *const *)(parent+0x108);
++    if (!options || end<=options || end-options>24 || target>=end-options) return;
++    uintptr_t option=options[target];
++    if (!option || *(const int *)option!=target) return;
++    int type=*(const int *)(option+4);
++    if (type==0) {
++        if (target!=15) return;
++        *selected=target;
++        LOG("[option touch] action row %d",target);
++        DM_UC_SS(uc)->__pc=save_touch_main+0x270500;
++        return;
++    }
++
++    float local=x-.982f*(*(const float *)(row+0x650));
++    int changed=0;
++    if (type==3 && local>=820 && local<=1255) {
++        float ratio=fminf(1,fmaxf(0,(local-830)/410));
++        float first=*(const float *)(option+0xd80), last=*(const float *)(option+0xd84);
++        float step=*(const float *)(option+0xda4);
++        if (step>0 && step<=1) {
++            float value=first+(last-first)*fminf(1,roundf(ratio/step)*step);
++            float *number=*(float **)(option+0xd78);
++            int *integer=*(int **)(option+0xd70);
++            if (number) { *number=value; changed=1; }
++            else if (integer) { *integer=(int)roundf(value); changed=1; }
++        }
++    } else if ((type==1 || type==2) && local>=610 && local<=1130 &&
++               (local<=805 || local>=870)) {
++        int right=local>=870;
++        uint8_t *flag=*(uint8_t **)(option+0xd68);
++        int *integer=*(int **)(option+0xd70);
++        float *number=*(float **)(option+0xd78);
++        if (flag) { *flag=right; changed=1; }
++        else if (integer) { *integer=right; changed=1; }
++        else if (number) { *number=(float)right; changed=1; }
++    }
++    LOG("[option touch] %s row %d",changed?"value":"focus",target);
++    if (*selected!=target) {
++        int previous=*selected;
++        if (previous>=0 && previous<end-options && options[previous])
++            *(uint8_t *)(options[previous]+0xda0)=0;
++        *(uint8_t *)(option+0xda0)=1;
++        *selected=target;
++        option_refresh_list=list;
++    }
++    if (changed) {
++        DM_UC_SS(uc)->__x[0]=option;
++        DM_UC_SS(uc)->__lr=resume;
++        DM_UC_SS(uc)->__pc=save_touch_main+0x270828;
++    } else if (option_refresh_list) {
++        option_refresh_list=0;
++        DM_UC_SS(uc)->__x[0]=list;
++        DM_UC_SS(uc)->__lr=resume;
++        DM_UC_SS(uc)->__pc=save_touch_main+0x24c3e8;
++    }
++}
++
++static void pause_list_touch(ucontext_t *uc,uintptr_t list,uintptr_t parent,int kind,uintptr_t resume) {
++    if (kind==TOUCH_OPTION && option_refresh_list==list) {
++        option_refresh_list=0;
++        DM_UC_SS(uc)->__x[0]=list;
++        DM_UC_SS(uc)->__lr=resume;
++        DM_UC_SS(uc)->__pc=save_touch_main+0x24c3e8;
++        return;
++    }
++    uint64_t event=take_system_touch(kind);
++    if (!event) return;
++    int x=(event>>14)&0x3fff, y=event&0x3fff;
++    const uintptr_t *rows=*(const uintptr_t *const *)(list+0xa0);
++    const uintptr_t *end=*(const uintptr_t *const *)(list+0xa8);
++    if (!rows || end<=rows || end-rows>24) return;
++    int *selected=(int *)(list+0xb8), target=-1;
++    float scroll=*(const float *)(list+0xd0);
++    for (int i=0;i<end-rows;i++) {
++        uintptr_t row=rows[i];
++        if (!row || !*(const uint8_t *)(row+0x991)) continue;
++        const float *pos=(const float *)(row+0x650);
++        // The game's menu rows slide vertically as focus changes. The native
++        // row text position and scroll offset track the visible row together.
++        float center=kind==TOUCH_OPTION ? 402.f+.982f*pos[1]-.866f*scroll
++                                        : 410.f+.982f*pos[1]-.655f*scroll;
++        float right=(kind==TOUCH_OPTION?1255.f:1000.f)+.982f*pos[0];
++        float half=.655f*fabsf(*(const float *)(row+0x614)*pos[5]);
++        if (!(x>=0 && x<right && y>=center-half && y<center+half)) continue;
++        // Options handles sliders and switches in its own update. Its list
++        // marks only rows that activate with A as confirmable.
++        if (kind==TOUCH_PAUSE && !*(const uint8_t *)(row+0x990)) {
++            LOG("[pause touch] disabled row %d",i);
++            return;
++        }
++        if (target>=0) return;
++        target=i;
++    }
++    if (target<0) return;
++    if (kind==TOUCH_OPTION) {
++        touch_game_option(uc,parent,list,rows[target],selected,target,x,resume);
++        return;
++    }
++    LOG("[pause touch] row %d -> %d (action %d)",*selected,target,*(const int *)(rows[target]+0x960));
++    select_native_list_row(uc,list,selected,target,save_touch_main+0x24c728);
++}
++
++static void option_touch_probe(ucontext_t *uc) {
++    uintptr_t parent=DM_UC_SS(uc)->__x[19];
++    uintptr_t list=*(const uintptr_t *)(parent+0x118);
++    // This instruction is in the Options update after it checks its active state.
++    if (!list) return;
++    pause_list_touch(uc,list,parent,TOUCH_OPTION,save_touch_main+0x2704c4);
++}
++
++static int select_dialog_row(uintptr_t dialog,int count,int x,int y) {
++    int first=*(const int *)(dialog+0x21a4);
++    int window=*(const int *)(dialog+0x21ac);
++    if (first<0 || first>=count || window<1 || window>8) return -1;
++    int row=-1;
++    for (int i=first;i<count && i-first<window;i++) {
++        uintptr_t text=dialog+i*0x1f0;
++        const float *position=(const float *)(text+0xf00);
++        float width=*(const float *)(text+0xec0)*position[4];
++        if (!isfinite(width) || width<=0.f || width>1920.f) continue;
++        // The original dialog centers its text in a 1920x1080 space.
++        float center_x=960.f+position[0];
++        float center_y=540.f+position[1];
++        if (!(fabsf(x-center_x)<width*.5f+22.f && fabsf(y-center_y)<24.f))
++            continue;
++        if (row>=0) return -1;
++        row=i;
++    }
++    return row;
++}
++
++static void dialog_touch_probe(ucontext_t *uc) {
++    uintptr_t dialog=DM_UC_SS(uc)->__x[0];
++    uintptr_t vtable=*(const uintptr_t *)dialog;
++    int kind;
++    if (vtable==save_touch_main+0x10cba60) kind=TOUCH_YESNO;
++    else if (vtable==save_touch_main+0x10cb660) kind=TOUCH_CHOICE;
++    else return;
++
++    int count=*(const int *)(dialog+0x21c4);
++    if (kind==TOUCH_YESNO ? count!=2 : count<1 || count>8) return;
++    uint64_t event=take_system_touch(kind);
++    if (!event) return;
++
++    int x=(event>>14)&0x3fff,y=event&0x3fff,choice=-1;
++    if (kind==TOUCH_CHOICE) {
++        choice=select_dialog_row(dialog,count,x,y);
++    } else if (y>=665 && y<800) {
++        if (x>=650 && x<850) choice=0;
++        else if (x>=1070 && x<1270) choice=1;
++    }
++    if (choice<0) return;
++    *(int *)(dialog+0x21a0)=choice;
++    *(uint8_t *)(dialog+0x21d9)=0;
++    if (kind==TOUCH_YESNO) LOG("[pause touch] confirmation %s",choice?"no":"yes");
++    else LOG("[dialog touch] choice %d of %d",choice+1,count);
++    DM_UC_SS(uc)->__x[19]=dialog;
++    DM_UC_SS(uc)->__pc=save_touch_main+0x261250;
++}
++
++static _Atomic uint64_t manual_page_snapshot;
++
++int dm_manual_touch_page(void) {
++    uint64_t snapshot=atomic_load(&manual_page_snapshot);
++    uint64_t now=now_ns()/1000000;
++    if (!snapshot || now-(snapshot>>8)>=120) return -1;
++    return (int)(snapshot&0xff);
++}
++
++static int manual_touch_destination(int page,int x,int y) {
++    if (page==0 && x>=318 && x<894 && y>=420 && y<928) {
++        // The Simplified Chinese contents list uses 57 pixels per row.
++        static const int section_page[]={1,2,5,8,9,11,12,15,23};
++        const int row=(y-414)/57;
++        if (row<(int)(sizeof section_page/sizeof section_page[0])) return section_page[row];
++        return page;
++    }
++    if (page==11 && x>=96 && x<1824) {
++        const int row=(y-202)/128;
++        static const int section_page[]={6,7,23};
++        if (y>=202 && row<(int)(sizeof section_page/sizeof section_page[0])) return section_page[row];
++    }
++    if (page>=5 && page<=11 && x>=810 && x<1110 && y>=911 && y<986) return 0;
++    if (y<90 || y>=990) return page;
++    if (x<400) return page-1;
++    if (x>=1520) return page+1;
++    return page;
++}
++
++static void manual_touch_probe(ucontext_t *uc) {
++    uintptr_t manual=DM_UC_SS(uc)->__x[19];
++    if (*(const uintptr_t *)manual!=save_touch_main+0x10cc4f0) return;
++    int *page=(int *)(manual+0x124), pages=*(const int *)(manual+0x12c);
++    if (*page<0 || *page>=pages || pages>255) return;
++    atomic_store(&manual_page_snapshot,((now_ns()/1000000)<<8)|(unsigned)*page);
++    uint64_t event=take_system_touch(TOUCH_MANUAL);
++    if (!event) return;
++    int x=(event>>14)&0x3fff,y=event&0x3fff;
++    int next=manual_touch_destination(*page,x,y);
++    if (next<0 || next>=pages || next==*page) return;
++    *page=next;
++    LOG("[pause touch] manual page %d",next+1);
++    DM_UC_SS(uc)->__pc=save_touch_main+0x26da10;
++}
++
++static _Atomic uint64_t history_touch_tick,history_touch_event,history_voice_hint_tick;
++// Only read or written on the game thread.
++static uintptr_t history_voice_log;
++static uint64_t history_voice_requested;
++static int history_voice_row;
++static uintptr_t history_scrub_log;
++static int history_scrub_target;
++enum { HISTORY_SCRUB_COORDINATE=UINT16_MAX };
++
++int dm_history_voice_hint_visible(void) {
++    uint64_t tick=atomic_load(&history_voice_hint_tick);
++    return tick && now_ns()/1000000-tick<120;
++}
++
++int dm_history_touch(int x,int y) {
++    uint64_t now=now_ns()/1000000;
++    uint64_t tick=atomic_load(&history_touch_tick);
++    if (!tick || now-tick>=120) return 0;
++    atomic_store(&history_touch_event,(now<<32)|((uint64_t)(unsigned)x<<16)|(unsigned)y);
++    return 1;
++}
++
++void dm_history_scrub(unsigned position) {
++    if (position<=1000) dm_history_touch(HISTORY_SCRUB_COORDINATE,(int)position);
++}
++
++static void history_touch_probe(ucontext_t *uc) {
++    uintptr_t log=DM_UC_SS(uc)->__x[19];
++    if (*(const uintptr_t *)log!=save_touch_main+0x10cc330) return;
++    uint64_t now=now_ns()/1000000;
++    atomic_store(&history_touch_tick,now);
++    uintptr_t hints=*(const uintptr_t *)(log+0x100);
++    int voice_hint=hints && *(const uintptr_t *)(hints+0xa0)!=*(const uintptr_t *)(hints+0xa8);
++    atomic_store(&history_voice_hint_tick,voice_hint?now:0);
++    history_scrub_log=0;
++    uint64_t event=atomic_exchange(&history_touch_event,0);
++    if (!event || (uint32_t)now-(uint32_t)(event>>32)>=120) return;
++    int x=(event>>16)&0xffff,y=event&0xffff;
++    const uint8_t *begin=*(const uint8_t *const *)(log+0x108);
++    const uint8_t *end=*(const uint8_t *const *)(log+0x110);
++    if (!begin || end<=begin || (end-begin)%0x820 || (end-begin)/0x820>128) return;
++    int selected=*(const int *)(log+0x120),count=(int)((end-begin)/0x820);
++    if (selected<0 || selected>=count) return;
++    uintptr_t resume;
++    int target=-1;
++    if (x==HISTORY_SCRUB_COORDINATE) {
++        int last=*(const int *)(log+0x124);
++        if (last<=0 || last>=count || y>1000) return;
++        int wanted=(last*y+500)/1000;
++        for (int distance=0; distance<=last; distance++) {
++            int left=wanted-distance,right=wanted+distance;
++            if (left>=0 && begin[left*0x820+0x810]) { target=left; break; }
++            if (right<=last && begin[right*0x820+0x810]) { target=right; break; }
++        }
++        if (target<0 || target==selected) return;
++        history_scrub_log=log;
++        history_scrub_target=target;
++        LOG("[history touch] scrub %d/1000 row %d -> %d of %d",y,selected,target,last);
++        resume=save_touch_main+0x26c0a4;
++    } else {
++        if (x<380 || x>=1850 || y<20 || y>=1060) return;
++        // The renderer translates handheld history rows by the live scroll offset.
++        float local_y=y-540.f+*(const float *)(log+0x12c);
++        for (int i=0;i<count;i++) {
++            const uint8_t *row=begin+i*0x820;
++            const float *bounds=(const float *)(row+0x808);
++            if (row[0x810] && local_y>=bounds[0] && local_y<bounds[1]) { target=i; break; }
++        }
++        if (target<0) return;
++        int cue=*(const int *)(begin+target*0x820+0x814);
++        if (cue<0) return;
++        history_voice_log=log;
++        history_voice_requested=now;
++        history_voice_row=target;
++        LOG("[history touch] selected row %d -> %d voice %d",selected,target,cue);
++        resume=save_touch_main+0x26c0bc;
++    }
++    if (selected==target) {
++        DM_UC_SS(uc)->__pc=resume;
++        return;
++    }
++    int direction=target>selected?1:-1, steps=0;
++    for (int i=selected+direction;i!=target+direction;i+=direction)
++        if (begin[i*0x820+0x810]) steps+=direction;
++    DM_UC_SS(uc)->__x[0]=log;
++    DM_UC_SS(uc)->__x[1]=(uint32_t)steps;
++    DM_UC_SS(uc)->__x[2]=0;
++    DM_UC_SS(uc)->__lr=resume;
++    DM_UC_SS(uc)->__pc=save_touch_main+0x26b89c;
++}
++
++static void history_scrub_step_probe(ucontext_t *uc) {
++    uintptr_t log=DM_UC_SS(uc)->__x[19];
++    if (log!=history_scrub_log) return;
++    int selected=(int)DM_UC_SS(uc)->__x[28];
++    *(int *)(log+0x120)=selected;
++    // Skip the per-row navigation sound while moving the scrubber.
++    if (selected==history_scrub_target) history_scrub_log=0;
++    DM_UC_SS(uc)->__pc=save_touch_main+0x26bac4;
++}
++
++static void history_voice_probe(ucontext_t *uc) {
++    uintptr_t log=DM_UC_SS(uc)->__x[19];
++    if (log==history_voice_log && now_ns()/1000000-history_voice_requested<120 &&
++        *(const int *)(log+0x120)==history_voice_row) {
++        LOG("[history touch] playback started row %d player %u",history_voice_row,
++            (unsigned)DM_UC_SS(uc)->__x[8]);
++        history_voice_log=0;
++    }
++}
++
++static void save_touch_probe(ucontext_t *uc) {
++    uintptr_t list=DM_UC_SS(uc)->__x[19], base=save_touch_main;
++    if (*(const uintptr_t *)list != base+0x10c98f8 || *(const uint8_t *)(list+0xf4)) return;
++    uintptr_t parent=*(const uintptr_t *)(list+0x68);
++    if (parent && !*(const uint16_t *)(parent+0x16)) {
++        uintptr_t vtable=*(const uintptr_t *)parent;
++        int kind=vtable==base+0x10ccfa0?TOUCH_PAUSE:0;
++        if (kind && *(const uintptr_t *)(parent+0x118)==list) {
++            pause_list_touch(uc,list,parent,kind,0);
++            return;
++        }
++    }
++    if (!parent || *(const uintptr_t *)parent!=base+0x10cd280 ||
++        *(const uintptr_t *)(parent+0x100)!=list) return;
++    atomic_store(&save_touch_tick,now_ns()/1000000);
++    uint64_t event=atomic_exchange(&save_touch_event,0);
++    if (!event || (uint32_t)(now_ns()/1000000)-(uint32_t)(event>>32)>=250) return;
++    uintptr_t begin=*(const uintptr_t *)(list+0xa0), end=*(const uintptr_t *)(list+0xa8);
++    if (!begin || end<=begin || end-begin>64*sizeof(uintptr_t) || (end-begin)%sizeof(uintptr_t)) return;
++
++    int *selected=(int *)(list+0xb8);
++    int x=(event>>16)&0xffff, y=event&0xffff;
++    int target=-1, confirmable=0;
++    const uintptr_t *rows=(const uintptr_t *)begin;
++    // The list draws in local coordinates. Convert its live row offsets from
++    // the original 16:9 layout into the game's canonical picture coordinates.
++    float scroll=(*(const float *)(list+0xd0)+44.4f)*.852f;
++    for (size_t i=0;i<(end-begin)/sizeof(*rows);i++) {
++        uintptr_t row=rows[i];
++        if (!row || !*(const uint8_t *)(row+0x991)) continue;
++        const float *pos=(const float *)(row+0x650);
++        float center=466.f+.982f*pos[1]-scroll;
++        float right=1010.f+.982f*pos[0];
++        float height=*(const float *)(row+0x614)*pos[5]*.982f;
++        if (!(x<right && y>=center-height && y<center+height)) continue;
++        if (target>=0) return;
++        target=(int)i;
++        confirmable=*(const uint8_t *)(row+0x990)!=0;
++    }
++    if (target<0) {
++        LOG("[save-touch] (%d,%d) no row",x,y);
++        return;
++    }
++    LOG("[save-touch] (%d,%d) row %d -> %d %s",x,y,*selected,target,confirmable?"confirm":"focus");
++    if (*selected==target && !confirmable) return;
++
++    // Resume the original confirmation branch for a populated slot. For a
++    // changed row, run the game's usual highlight update on its own thread.
++    uintptr_t resume=base+(confirmable ? 0x24c728 : 0x24c7b8);
++    if (*selected==target) {
++        DM_UC_SS(uc)->__pc=resume;
++        return;
++    }
++    *selected=target;
++    DM_UC_SS(uc)->__x[0]=list;
++    DM_UC_SS(uc)->__lr=resume;
++    DM_UC_SS(uc)->__pc=base+0x24c3e8;
++}
++// Battle lists and the cursor run on the game thread. The presenter only
++// identifies the visible panel and posts the touch in 1920 x 1080 coordinates.
++enum { BATTLE_COMMAND = 1, BATTLE_ACTION, BATTLE_MAP };
++static _Atomic uint64_t battle_touch_event;
++static _Atomic int battle_touch_ready;
++
++int dm_battle_touch(int kind, int x, int y) {
++    if (!atomic_load(&battle_touch_ready)) return 0;
++    atomic_store(&battle_touch_event, (now_ns()/1000000 << 32) |
++                    ((uint64_t)kind << 28) | ((uint64_t)x << 14) | (unsigned)y);
++    return 1;
++}
++
++static uint64_t take_battle_touch(int kind) {
++    uint64_t event=atomic_load(&battle_touch_event);
++    if (((event >> 28) & 15)!=kind ||
++        !atomic_compare_exchange_strong(&battle_touch_event,&event,0) ||
++        (uint32_t)(now_ns()/1000000)-(uint32_t)(event>>32)>=250) return 0;
++    return event;
++}
++
++static void select_battle_row(ucontext_t *uc, int kind) {
++    uintptr_t menu=DM_UC_SS(uc)->__x[0];
++    uintptr_t base=save_touch_main;
++    if (*(const uintptr_t *)menu != base+(kind==BATTLE_COMMAND ? 0x10a2930 : 0x10a2de8)) return;
++    uint64_t event=take_battle_touch(kind);
++    if (!event) return;
++    uintptr_t list=menu+0x1570;
++    int x=(event>>14)&0x3fff, y=event&0x3fff;
++    int visible=*(const int *)(list+0x35c);
++    int count=*(const int *)(list+0x358);
++    int scroll=*(const int *)(list+0x34c);
++    if (!visible) visible=*(const int *)(list+0xc0);
++    if (!count) count=*(const int *)(list+0xc0);
++    int row=(y-371)/60, target=scroll+row;
++    if (x<90 || x>=610 || y<371 || (y-371)%60>=54 ||
++        count<1 || count>16 || scroll<0 || row>=visible || target>=count) return;
++    const int *disabled=*(const int *const *)(list+0x370);
++    uintptr_t disabled_end=*(const uintptr_t *)(list+0x378);
++    uintptr_t disabled_bytes=disabled_end-(uintptr_t)disabled;
++    if (disabled_bytes>16*sizeof(int) || disabled_bytes%sizeof(int)) return;
++    for (size_t i=0;i<disabled_bytes/sizeof(int);i++) if (disabled[i]==target) return;
++    int *selected=(int *)(list+0x338);
++    LOG("[battle touch] %s row %d -> %d",kind==BATTLE_COMMAND?"command":"action",*selected,target);
++    *selected=target;
++    extern void dm_screen_button(uint64_t);
++    dm_screen_button(DM_BTN_A);
++}
++
++static void command_touch_probe(ucontext_t *uc) { select_battle_row(uc,BATTLE_COMMAND); }
++static void action_touch_probe(ucontext_t *uc) { select_battle_row(uc,BATTLE_ACTION); }
++
++// A tap may arrive before the battle cursor's native unit lookup. Keep it
++// on the game thread until that lookup returns its candidate for this point.
++static struct {
++    uintptr_t cursor;
++    uint64_t expires;
++    float x, z;
++} battle_unit_pick;
++
++static void confirm_battle_unit_probe(ucontext_t *uc) {
++    uintptr_t cursor=DM_UC_SS(uc)->__x[19];
++    if (!battle_unit_pick.cursor || cursor!=battle_unit_pick.cursor) return;
++    battle_unit_pick.cursor=0;
++    if (now_ns()>=battle_unit_pick.expires) return;
++    uintptr_t unit=DM_UC_SS(uc)->__x[22]; // nearest selectable result of the game's lookup
++    if (!unit) return;
++    const float *pos=(const float *)(cursor+0x244);
++    float dx=pos[0]-battle_unit_pick.x, dz=pos[2]-battle_unit_pick.z;
++    if (!(dx*dx+dz*dz<=16.f*16.f)) return;
++    extern void dm_screen_button(uint64_t);
++    dm_screen_button(DM_BTN_A);
++    LOG("[battle touch] confirmed native unit at %.1f, %.1f",battle_unit_pick.x,battle_unit_pick.z);
++}
++
++static void move_battle_cursor(uintptr_t cursor, const char *mode) {
++    uintptr_t base=save_touch_main;
++    uint64_t event=take_battle_touch(BATTLE_MAP);
++    if (!event) return;
++    battle_unit_pick.cursor=0;
++    uintptr_t battle=**(const uintptr_t *const *)(base+0x10e1d00);
++    uintptr_t camera=battle?*(const uintptr_t *)(battle+0xe8):0;
++    uintptr_t cursor_vt=*(const uintptr_t *)cursor-base;
++    uintptr_t camera_vt=camera?*(const uintptr_t *)camera-base:0;
++    LOG("[battle touch] probe %s cursor=%lx match=%d camera=%lx",mode,
++        (unsigned long)cursor_vt,battle && *(const uintptr_t *)(battle+0xd0)==cursor,(unsigned long)camera_vt);
++    if (cursor_vt!=0x108e3b0 || !battle || *(const uintptr_t *)(battle+0xd0)!=cursor ||
++        camera_vt!=0x108e170) return;
++
++    int x=(event>>14)&0x3fff, y=event&0x3fff;
++    float u=x/960.f-1.f, v=1.f-y/540.f;
++    // Use the view and projection that the battle camera supplies to the
++    // scene's render pass, rather than the camera's rotated auxiliary view.
++    uintptr_t graphics=**(const uintptr_t *const *)(base+0x10e37b8);
++    uintptr_t passes=graphics?*(const uintptr_t *)(graphics+0x40):0;
++    if (!passes) return;
++    uintptr_t begin=*(const uintptr_t *)(passes+0x18), end=*(const uintptr_t *)(passes+0x20);
++    if (!begin || end<=begin || end-begin<12*0xb90) return;
++    const float *view=(const float *)(begin+11*0xb90);
++    const float *projection=(const float *)(begin+11*0xb90+0x80);
++    float m[16];
++    for (int column=0;column<4;column++)
++        for (int row=0;row<4;row++)
++            m[4*column+row]=projection[row]*view[4*column]+projection[4+row]*view[4*column+1]+
++                            projection[8+row]*view[4*column+2]+projection[12+row]*view[4*column+3];
++    // Intersect the touch ray with the battle ground plane (world Y = 0).
++    float a=m[0]-u*m[3], b=m[8]-u*m[11], c=u*m[15]-m[12];
++    float d=m[1]-v*m[3], e=m[9]-v*m[11], f=v*m[15]-m[13];
++    float det=a*e-b*d;
++    if (!isfinite(det) || fabsf(det)<1e-8f) return;
++    float world_x=(c*e-b*f)/det, world_z=(a*f-c*d)/det;
++    float depth=m[3]*world_x+m[11]*world_z+m[15];
++    uintptr_t field=*(const uintptr_t *)(battle+0xb8);
++    const float *pos_debug=(const float *)(cursor+0x244);
++    LOG("[battle touch] projection %.3f %.3f %.3f %.3f / %.3f %.3f %.3f %.3f / %.3f %.3f %.3f %.3f / %.3f %.3f %.3f %.3f",
++        m[0],m[1],m[2],m[3],m[4],m[5],m[6],m[7],m[8],m[9],m[10],m[11],m[12],m[13],m[14],m[15]);
++    LOG("[battle touch] tap (%d,%d) depth %.1f projected %.1f,%.1f cursor %.1f,%.1f bounds %.1f,%.1f %.1f,%.1f",
++        x,y,depth,world_x,world_z,pos_debug[0],pos_debug[2],field?*(const float *)(field+0xe0):0,
++        field?*(const float *)(field+0xec):0,field?*(const float *)(field+0xe8):0,field?*(const float *)(field+0xf4):0);
++    if (!isfinite(world_x) || !isfinite(world_z) || !(depth>0.f)) return;
++    if (!field || !(world_x>=*(const float *)(field+0xe0) && world_x<=*(const float *)(field+0xec) &&
++                   world_z>=*(const float *)(field+0xe8) && world_z<=*(const float *)(field+0xf4))) return;
++
++    float *pos=(float *)(cursor+0x244);
++    float current_w=m[3]*pos[0]+m[11]*pos[2]+m[15];
++    float dx=960.f*((m[0]*pos[0]+m[8]*pos[2]+m[12])/current_w-u);
++    float dy=540.f*((m[1]*pos[0]+m[9]*pos[2]+m[13])/current_w-v);
++    pos[0]=world_x;
++    pos[1]=0;
++    pos[2]=world_z;
++    uintptr_t marker=*(const uintptr_t *)(cursor+0xa0);
++    if (marker) memcpy((void *)(marker+0x260),pos,3*sizeof(float));
++    memset((void *)(cursor+0x25c),0,3*sizeof(float));
++    int confirm=current_w>0.f && dx*dx+dy*dy<28.f*28.f;
++    LOG("[battle touch] %s (%d,%d) world %.1f,%.1f offset %.1f,%.1f%s",
++        mode,x,y,world_x,world_z,dx,dy,confirm?" confirm":"");
++    if (confirm) {
++        extern void dm_screen_button(uint64_t);
++        dm_screen_button(DM_BTN_A);
++    } else {
++        battle_unit_pick.cursor=cursor;
++        battle_unit_pick.expires=now_ns()+150000000;
++        battle_unit_pick.x=world_x;
++        battle_unit_pick.z=world_z;
++    }
++}
++
++static _Atomic uint64_t battle_camera_frame;
++static _Atomic uint64_t battle_pause_state, battle_pause_tap;
++static _Atomic uint64_t battle_result_tick, battle_result_tap;
++
++int dm_battle_result_ready(void) {
++    uint64_t tick=atomic_load(&battle_result_tick);
++    return tick && now_ns()/1000000-tick<120;
++}
++
++int dm_battle_result_touch(void) {
++    if (!dm_battle_result_ready()) return 0;
++    atomic_store(&battle_result_tap,now_ns()/1000000);
++    return 1;
++}
++
++static void battle_result_probe(ucontext_t *uc) {
++    // The StartEnd widget reaches this check only after the result's minimum display time.
++    uint64_t now=now_ns()/1000000;
++    uint64_t tap=atomic_exchange(&battle_result_tap,0);
++    int accepted=tap && now-tap<120;
++    int native=(DM_UC_SS(uc)->__x[0]&1)!=0;
++    atomic_store(&battle_result_tick,native || accepted?0:now);
++    DM_UC_SS(uc)->__pc=save_touch_main+(native || accepted?0x1a127c:0x1a123c);
++    if (accepted) LOG("[battle touch] advance result");
++}
++
++static uint64_t battle_pause_current(uint64_t now) {
++    uint64_t sample=atomic_load(&battle_pause_state);
++    return sample && now-(sample>>2)<120?sample:0;
++}
++
++int dm_battle_pause_mode(void) {
++    return battle_pause_current(now_ns()/1000000)&3;
++}
++
++void dm_battle_pause_request(int mode) {
++    uint64_t now=now_ns()/1000000;
++    if (mode!=DM_BATTLE_PAUSE_INACTIVE && (battle_pause_current(now)&3)==(unsigned)mode)
++        atomic_store(&battle_pause_tap,(now<<2)|mode);
++}
++
++static void battle_pause_probe(ucontext_t *uc) {
++    uintptr_t site=DM_UC_SS(uc)->__pc-save_touch_main;
++    int mode=site==0xbbfd0?DM_BATTLE_CAN_PAUSE:DM_BATTLE_CAN_RESUME;
++    uint64_t now=now_ns()/1000000;
++    atomic_store(&battle_pause_state,(now<<2)|mode);
++    uint64_t tap=atomic_exchange(&battle_pause_tap,0);
++    int accepted=tap && (tap&3)==(unsigned)mode && now-(tap>>2)<120;
++    int native=(DM_UC_SS(uc)->__x[0]&1)!=0;
++    // Keep the original key's two destinations and leave the sampled registers intact.
++    uintptr_t target=mode==DM_BATTLE_CAN_PAUSE
++        ?(native || accepted?0xbbfd4:0xbc04c)
++        :(native || accepted?0xbc4bc:0xbc4ac);
++    DM_UC_SS(uc)->__pc=save_touch_main+target;
++    if (accepted) LOG("[battle touch] %s clock",mode==DM_BATTLE_CAN_PAUSE?"pause":"resume");
++}
++
++int dm_battle_camera_active(void) {
++    uint64_t frame=atomic_load_explicit(&battle_camera_frame,memory_order_relaxed);
++    return frame && now_ns()-frame<250000000;
++}
++
++int dm_game_shortcut_mode(void) {
++    if (dm_battle_camera_active() || dm_battle_pause_mode()) return DM_SHORTCUT_BATTLE;
++    if (atomic_load(&save_touch_ready) &&
++        **(const uintptr_t *const *)(save_touch_main+0x10e1e68)) return DM_SHORTCUT_STORY;
++    return DM_SHORTCUT_DEFAULT;
++}
++
++// Locked-on weapons can skip the free cursor's update for an entire frame.
++static void battle_camera_touch_probe(ucontext_t *uc) {
++    uintptr_t battle=**(const uintptr_t *const *)(save_touch_main+0x10e1d00);
++    uintptr_t camera=DM_UC_SS(uc)->__x[19];
++    if (!battle || *(const uintptr_t *)(battle+0xe8)!=camera) return;
++    atomic_store_explicit(&battle_camera_frame,now_ns(),memory_order_relaxed);
++    if (((atomic_load(&battle_touch_event)>>28)&15)!=BATTLE_MAP) return;
++    uintptr_t cursor=*(const uintptr_t *)(battle+0xd0);
++    if (cursor) move_battle_cursor(cursor,"target");
++}
++
++static void map_touch_probe(ucontext_t *uc) { move_battle_cursor(DM_UC_SS(uc)->__x[19],"map"); }
++static void aim_touch_probe(ucontext_t *uc) { move_battle_cursor(DM_UC_SS(uc)->__x[19],"aim"); }
++static void aimed_move_touch_probe(ucontext_t *uc) { move_battle_cursor(DM_UC_SS(uc)->__x[25],"aim"); }
++
++static void install_battle_touch(module_t *m) {
++    static const struct { uint64_t offset; uint32_t instruction; probe_fn fn; } hooks[] = {
++        {0x1addc8,0xa9be4ff4,command_touch_probe},
++        {0x1b09e8,0xf81d0ff5,action_touch_probe},
++        {0xa98d0,0xf94023f3,battle_camera_touch_probe},
++        {0xaf0e0,0xf9405268,map_touch_probe},
++        {0xaf320,0xf9405660,confirm_battle_unit_probe},
++        {0xaf810,0x91091268,aim_touch_probe},
++        {0xafd58,0x91091329,aimed_move_touch_probe},
++    };
++    for (size_t i=0;i<sizeof hooks/sizeof hooks[0];i++)
++        if (hooks[i].offset+4>m->text_end ||
++            *(const uint32_t *)(m->base+hooks[i].offset)!=hooks[i].instruction) return;
++    for (size_t i=0;i<sizeof hooks/sizeof hooks[0];i++)
++        probe_add(m,hooks[i].offset,-1,hooks[i].fn);
++    atomic_store(&battle_touch_ready,1);
++}
++
++static void install_battle_pause(module_t *m) {
++    if (m->text_end<=0xbc4ab ||
++        *(const uint32_t *)(m->base+0xbbfd0)!=0x360003e0 ||
++        *(const uint32_t *)(m->base+0xbc4a8)!=0x370000a0) return;
++    probe_add(m,0xbbfd0,-1,battle_pause_probe);
++    probe_add(m,0xbc4a8,-1,battle_pause_probe);
++}
++
++static void install_battle_result(module_t *m) {
++    if (m->text_end<=0x1a127f ||
++        *(const uint32_t *)(m->base+0x1a122c)!=0x54000369 ||
++        *(const uint32_t *)(m->base+0x1a1234)!=0x97ff17ca ||
++        *(const uint32_t *)(m->base+0x1a1238)!=0x37000220) return;
++    probe_add(m,0x1a1238,-1,battle_result_probe);
++}
++
++static _Atomic uint64_t chapter_selection_tick, chapter_menu_tick;
++static _Atomic uint64_t chapter_character_tap, chapter_menu_tap;
++
++static int chapter_recent(uint64_t sample,uint64_t now) {
++    return sample && now-sample<120;
++}
++
++unsigned dm_chapter_selection_state(void) {
++    uint64_t now=now_ns()/1000000;
++    if (!chapter_recent(atomic_load(&chapter_selection_tick),now)) return 0;
++    return DM_CHAPTER_CHARACTER|
++        (chapter_recent(atomic_load(&chapter_menu_tick),now)?DM_CHAPTER_MENU:0);
++}
++
++void dm_chapter_request(unsigned action) {
++    if (!(dm_chapter_selection_state()&action)) return;
++    uint64_t now=now_ns()/1000000;
++    if (action==DM_CHAPTER_CHARACTER) atomic_store(&chapter_character_tap,now);
++    if (action==DM_CHAPTER_MENU) atomic_store(&chapter_menu_tap,now);
++}
++
++static void chapter_character_probe(ucontext_t *uc) {
++    uintptr_t selector=DM_UC_SS(uc)->__x[19];
++    // Match the selector's native input lock, including modals and transitions.
++    uintptr_t ui_flags=*(const uintptr_t *)(save_touch_main+0x10e15e8);
++    int unlocked=(*(const uint32_t *)(ui_flags+4)&
++                  *(const uint32_t *)(selector+0xc8))==0;
++    unsigned count=*(const unsigned *)(selector+0x1d8);
++    unsigned selected=*(const unsigned *)(selector+0x1dc);
++    int ready=unlocked && count && selected<count;
++    uint64_t now=now_ns()/1000000;
++    uint64_t tap=atomic_exchange(&chapter_character_tap,0);
++    int accepted=ready && chapter_recent(tap,now);
++    int native=(DM_UC_SS(uc)->__x[0]&1)!=0;
++    atomic_store(&chapter_selection_tick,ready && !native && !accepted?now:0);
++    DM_UC_SS(uc)->__pc=save_touch_main+(native || accepted?0x2801fc:0x280584);
++    if (accepted) LOG("[chapter touch] confirm character %u/%u",selected+1,count);
++}
++
++static void chapter_menu_probe(ucontext_t *uc) {
++    uint64_t now=now_ns()/1000000;
++    uint64_t tap=atomic_exchange(&chapter_menu_tap,0);
++    int ready=chapter_recent(atomic_load(&chapter_selection_tick),now);
++    int accepted=ready && chapter_recent(tap,now);
++    int native=(DM_UC_SS(uc)->__x[0]&1)!=0;
++    atomic_store(&chapter_menu_tick,ready && !native && !accepted?now:0);
++    if (native || accepted) atomic_store(&chapter_selection_tick,0);
++    DM_UC_SS(uc)->__pc=save_touch_main+(native || accepted?0x46700:0x46740);
++    if (accepted) LOG("[chapter touch] open system menu");
++}
++
++static void install_chapter_touch(module_t *m) {
++    if (m->text_end<=0x280587 ||
++        *(const uint32_t *)(m->base+0x466f8)!=0x97ff7eaa ||
++        *(const uint32_t *)(m->base+0x466fc)!=0x36000220 ||
++        *(const uint32_t *)(m->base+0x2801f4)!=0x97ff4b05 ||
++        *(const uint32_t *)(m->base+0x2801f8)!=0x36001c60) return;
++    probe_add(m,0x2801f8,-1,chapter_character_probe);
++    probe_add(m,0x466fc,-1,chapter_menu_probe);
++}
++
++// Asian v0 title, after the intro is ready. Enter the existing success
++// branch of the any-button check without sending input to the game.
++static void title_auto_enter_probe(ucontext_t *uc) {
++    static int entered;
++    extern int dm_screen_pad_enabled(void);
++    if (entered || dm_screen_pad_enabled()) return;
++    uintptr_t title=DM_UC_SS(uc)->__x[22];
++    if (*(const uint16_t *)(title+0x16)!=1) return;
++    DM_UC_SS(uc)->__pc=save_touch_main+0x284990;
++    entered=1;
++    LOG("touch title: entering main menu");
++}
++
++static _Atomic uint64_t title_menu_focus;
++
++int dm_title_menu_focus(void) {
++    uint64_t sample=atomic_load(&title_menu_focus);
++    if (!sample || now_ns()/1000000-(sample>>1)>=120) return -1;
++    return sample&1;
++}
++
++static void title_menu_focus_probe(ucontext_t *uc) {
++    uintptr_t title=DM_UC_SS(uc)->__x[22];
++    unsigned row=*(const uint32_t *)(title+0x120);
++    if (*(const uint16_t *)(title+0x16)==3 &&
++        *(const uint32_t *)(title+0x128)==2 && row<2)
++        atomic_store(&title_menu_focus,((now_ns()/1000000)<<1)|row);
++    else
++        atomic_store(&title_menu_focus,0);
++}
++
++static void install_title_auto_enter(module_t *m) {
++    const uint64_t offset=0x284984;
++    const uint32_t original[]={0xaa1603e0,0x97ff3c37,0x36002040,0x528080e1};
++    if (offset+sizeof original<=m->text_end &&
++        !memcmp((const void *)(m->base+offset),original,sizeof original))
++        probe_add(m,offset,-1,title_auto_enter_probe);
++    const uint64_t focus_offset=0x284c44;
++    const uint32_t focus_original[]={0x910482d7,0xaa1703e0,0x97f6278f};
++    if (focus_offset+sizeof focus_original<=m->text_end &&
++        !memcmp((const void *)(m->base+focus_offset),focus_original,sizeof focus_original))
++        probe_add(m,focus_offset,-1,title_menu_focus_probe);
++}
++
++static void save_touch_install(void) {
++    if (!getenv("DM_ATTACK_TUTORIAL_TAP")) return;
++    for (int i=0;i<g_nmod;i++) {
++        module_t *m=&g_mod[i];
++        if (strcmp(m->name,"main") || strcmp(m->build_id,"311947020f64f5742ce3c16162c4d87f")) continue;
++        const uint64_t offset=0x24c718;
++        if (offset+4>m->text_end || *(uint32_t *)(m->base+offset)!=0xaa1603e0) return;
++        if (*(uint32_t *)(m->base+0x24c3e8)!=0xfc1c0fe8 ||
++            *(uint32_t *)(m->base+0x24c728)!=0xb980ba68 ||
++            *(uint32_t *)(m->base+0x24c7b8)!=0x2a1f03f4) return;
++        save_touch_main=(uintptr_t)m->base;
++        probe_add(m,offset,-1,save_touch_probe);
++        atomic_store(&save_touch_ready,1);
++        install_battle_touch(m);
++        install_battle_pause(m);
++        install_battle_result(m);
++        install_chapter_touch(m);
++        install_title_auto_enter(m);
++        if (m->text_end>0x23e818 && *(const uint32_t *)(m->base+0x23e7f0)==0x36000140 &&
++            *(const uint32_t *)(m->base+0x23e7f4)==0x39416f48 &&
++            *(const uint32_t *)(m->base+0x23e818)==0xb9000bff)
++            probe_add(m,0x23e7f0,-1,story_move_probe);
++        if (m->text_end>0x23ff48 &&
++            *(const uint32_t *)(m->base+0x23fec4)==0x3607f660 &&
++            *(const uint32_t *)(m->base+0x23ff48)==0x3607f240) {
++            probe_add(m,0x23fec4,-1,story_contact_input_probe);
++            probe_add(m,0x23ff48,-1,story_contact_input_probe);
++        }
++        if (m->text_end>0x278cd0 && *(const uint32_t *)(m->base+0x278cb8)==0x360000c0)
++            probe_add(m,0x278cb8,-1,story_dialogue_input_probe);
++        if (m->text_end>0x278c50 &&
++            *(const uint32_t *)(m->base+0x278c44)==0xaa0003f4 &&
++            *(const uint32_t *)(m->base+0x278c48)==0x97f6b3ae &&
++            *(const uint32_t *)(m->base+0x3260)==0x39004008)
++            probe_add(m,0x278c44,-1,story_dialogue_auto_state_probe);
++        if (m->text_end>0x25cfb8 &&
++            *(const uint32_t *)(m->base+0x25cfb4)==0xf940ba76 &&
++            *(const uint32_t *)(m->base+0x25c704)==0xf81c0ff7)
++            probe_add(m,0x25cfb4,-1,story_cloud_touch_probe);
++        if (m->text_end>0x25759c &&
++            *(const uint32_t *)(m->base+0x257590)==0x1e380028 &&
++            *(const uint32_t *)(m->base+0x257594)==0x39085e88 &&
++            *(const uint32_t *)(m->base+0x257598)==0x9401f502)
++            probe_add(m,0x257594,-1,story_cloud_gauge_probe);
++        if (m->text_end>0x25e38c &&
++            *(const uint32_t *)(m->base+0x25e350)==0x910063e0 &&
++            *(const uint32_t *)(m->base+0x25e384)==0x910063e0 &&
++            *(const uint32_t *)(m->base+0x25e388)==0x97f6ab35) {
++            probe_add(m,0x25e350,-1,story_cloud_actor_hint_probe);
++            probe_add(m,0x25e384,-1,story_cloud_word_hint_probe);
++        }
++        if (m->text_end>0x254c5c &&
++            *(const uint32_t *)(m->base+0x254c50)==0x97f74394 &&
++            *(const uint32_t *)(m->base+0x254c54)==0xf940b275 &&
++            *(const uint32_t *)(m->base+0x254c58)==0xb40003d5)
++            probe_add(m,0x254c54,-1,story_chart_touch_probe);
++        if (m->text_end>0x254dd8 &&
++            *(const uint32_t *)(m->base+0x254dcc)==0x97f743bd &&
++            *(const uint32_t *)(m->base+0x254dd0)==0x1e202108 &&
++            *(const uint32_t *)(m->base+0x254dd4)==0x54000240)
++            probe_add(m,0x254dd0,-1,story_chart_zoom_probe);
++        if (m->text_end>0x261250 && *(const uint32_t *)(m->base+0x261070)==0xaa0003f3 &&
++            *(const uint32_t *)(m->base+0x261248)==0x97ffc6b7)
++            probe_add(m,0x261070,-1,dialog_touch_probe);
++        if (m->text_end>0x270500 && *(const uint32_t *)(m->base+0x2704d4)==0xf9408e60 &&
++            *(const uint32_t *)(m->base+0x2704d8)==0xb980b814)
++            probe_add(m,0x2704d4,-1,option_touch_probe);
++        if (m->text_end>0x26c10c && *(const uint32_t *)(m->base+0x26c084)==0x0b150aa8 &&
++            *(const uint32_t *)(m->base+0x26b89c)==0xd101c3ff &&
++            *(const uint32_t *)(m->base+0x26babc)==0xb901227c &&
++            *(const uint32_t *)(m->base+0x26c0bc)==0xb9412268 &&
++            *(const uint32_t *)(m->base+0x26c10c)==0xb9015e68) {
++            probe_add(m,0x26c084,-1,history_touch_probe);
++            probe_add(m,0x26babc,-1,history_scrub_step_probe);
++            probe_add(m,0x26c10c,-1,history_voice_probe);
++        }
++        if (m->text_end>0x26da10 && *(const uint32_t *)(m->base+0x26d9c4)==0x91049260 &&
++            *(const uint32_t *)(m->base+0x26d9c8)==0x97f68436)
++            probe_add(m,0x26d9c4,-1,manual_touch_probe);
++    }
++}
++#endif
++
+ // DM_PROBE_WATCH=<address>[+<length>] (hex guest address, length 8 by default): who writes these bytes, without a debugger. Their host page is write-protected for good once it is writable,
+ // and every store that faults on it is carried out by the fault handler through a writable alias of the page (STR / STUR / STP of general and SIMD registers in their immediate, pre- and
+ // post-index forms, register-offset STR, DC ZVA), so a burst of stores to a busy page cannot slip past. A store reaching the watched bytes prints the thread, pc, lr, the store address,
+@@ -362,6 +1640,9 @@ static void watch_install(void) {
+ void probe_install(void) {
+ #if !TARGET_OS_IPHONE
+     crash_set_trap_hook(probe_hit);
++#if defined(DM_ANDROID)
++    save_touch_install();
++#endif
+     const char *e = getenv("DM_PROBE");
+     if (e) {
+         char spec[512]; strlcpy(spec, e, sizeof spec);
+diff --git a/tests/test_overlay_visibility.py b/tests/test_overlay_visibility.py
+index 5c64c6c53f5a799ed82d69d33cbaf554feb53630..59c885e42ec2172f79e9a9148158286504e5a07d 100644
+--- a/tests/test_overlay_visibility.py
++++ b/tests/test_overlay_visibility.py
+@@ -23,10 +23,14 @@ class OverlayVisibility(unittest.TestCase):
+         hidden = front[front.index('int dm_overlay_hidden('):front.index('float dm_overlay_opacity(')]
+         hit = front[front.index('static int ctl_at('):front.index('// dragging the menu button:')]
+         menu = front[front.index('static void menu_do('):front.index('static void menu_touch(')]
++        touch_action = front[front.index('static uint32_t screen_touch_action('):front.index('int dm_screen_pad_enabled(void)')]
+         events = front[front.index('static void touch_event(AInputEvent *e) {'):front.index('static int on_input(')]
+         harness = r'''
+ #include <assert.h>
+ #include <stdatomic.h>
++#include "screen_tap.h"
++static _Atomic int tutorial_touch;
++static _Atomic uint64_t screen_tap_mailbox;
+ #include <stdlib.h>
+ #include <string.h>
+ #include "front.h"
+@@ -62,14 +66,25 @@ enum { AKEYCODE_BACK = 1, AKEYCODE_BUTTON_MODE, AKEYCODE_MENU, TEST_PAD_KEY };
+ enum { AKEY_EVENT_ACTION_DOWN, AKEY_EVENT_ACTION_UP };
+ enum { AMOTION_EVENT_ACTION_DOWN, AMOTION_EVENT_ACTION_UP, AMOTION_EVENT_ACTION_CANCEL,
+        AMOTION_EVENT_ACTION_POINTER_DOWN, AMOTION_EVENT_ACTION_POINTER_UP };
+-enum { AMOTION_EVENT_ACTION_MASK = 255, AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT = 8 };
++enum { AMOTION_EVENT_ACTION_MOVE = 19, AMOTION_EVENT_ACTION_MASK = 255, AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT = 8 };
+ enum { AMOTION_EVENT_AXIS_X, AMOTION_EVENT_AXIS_Y, AMOTION_EVENT_AXIS_Z, AMOTION_EVENT_AXIS_RZ,
+        AMOTION_EVENT_AXIS_LTRIGGER, AMOTION_EVENT_AXIS_RTRIGGER, AMOTION_EVENT_AXIS_HAT_X,
+        AMOTION_EVENT_AXIS_HAT_Y, AMOTION_EVENT_AXIS_BRAKE, AMOTION_EVENT_AXIS_GAS };
+-typedef struct { int source, type, action, key, device; float x, y, axis[10]; } AInputEvent;
++typedef struct {
++    int source, type, action, key, device;
++    float x, y, axis[10];
++    unsigned pointer_count;
++    float x1, y1;
++} AInputEvent;
+ typedef int ANativeWindow;
+ static int width, height, window, vibration = -1, touches, menu_opens, pad_publications, g_pad_used;
+-static uint64_t g_btn[DM_PLAYERS], touch_buttons;
++static uint64_t g_btn[DM_PLAYERS], touch_buttons, camera_zoom;
++static int32_t touch_sticks[4];
++static int battle_camera, shortcut_mode=-1;
++static uint64_t target_anchors, screen_buttons;
++static int history_visible, history_axis;
++static unsigned history_ms, history_position, history_scrubs;
++static int story_move_mode;
+ static _Atomic uint64_t g_touch_btn;   // as in front_android.c: the touch handler swaps it with atomic_exchange
+ static float g_ax[DM_PLAYERS][8];
+ static int32_t pad_sticks[DM_PLAYERS][4];
+@@ -99,10 +114,10 @@ static int g_tx_mu;
+ #define AKeyEvent_getAction(e) ((e)->action)
+ #define AKeyEvent_getRepeatCount(e) (0)
+ #define AMotionEvent_getAction(e) ((e)->action)
+-#define AMotionEvent_getPointerCount(e) (1u)
+-#define AMotionEvent_getPointerId(e, i) ((void)(i), 0)
+-#define AMotionEvent_getX(e, i) ((void)(i), (e)->x)
+-#define AMotionEvent_getY(e, i) ((void)(i), (e)->y)
++#define AMotionEvent_getPointerCount(e) ((e)->pointer_count ? (e)->pointer_count : 1u)
++#define AMotionEvent_getPointerId(e, i) ((void)(e), (i))
++#define AMotionEvent_getX(e, i) ((i) == 1 ? (e)->x1 : (e)->x)
++#define AMotionEvent_getY(e, i) ((i) == 1 ? (e)->y1 : (e)->y)
+ #define AMotionEvent_getAxisValue(e, a, i) ((void)(i), (e)->axis[a])
+ #define ANativeWindow_getWidth(w) ((void)(w), width)
+ #define ANativeWindow_getHeight(w) ((void)(w), height)
+@@ -130,12 +145,36 @@ void dm_pad_set_player(int p, uint64_t b, int32_t lx, int32_t ly, int32_t rx, in
+     pad_sticks[p][0] = lx; pad_sticks[p][1] = ly; pad_sticks[p][2] = rx; pad_sticks[p][3] = ry;
+     pad_publications++;
+ }
++int dm_battle_camera_active(void) { return battle_camera; }
++static int chart_active, chart_zoom, chart_movements;
++unsigned dm_story_chart_hints(void) { return chart_active?DM_CHART_HELP:0; }
++void dm_story_chart_zoom(int delta) { chart_zoom+=delta; chart_movements++; }
++int dm_touch_shortcuts_mode(void) { return shortcut_mode; }
++static int dialogue_auto_visible, dialogue_auto_toggles;
++void dm_story_dialogue_toggle_auto(void) { dialogue_auto_toggles++; }
++int dm_touch_dialogue_auto_visible(void) { return dialogue_auto_visible; }
++static int battle_pause_visible, battle_pause_requests, last_battle_pause_mode;
++int dm_touch_battle_pause_visible(void) { return battle_pause_visible; }
++void dm_battle_pause_request(int mode) {
++    battle_pause_requests++;
++    last_battle_pause_mode=mode;
++}
++uint64_t dm_touch_target_anchors(void) { return target_anchors; }
++void dm_screen_button(uint64_t bit) { screen_buttons|=bit; }
++int dm_touch_history_visible(void) { return history_visible; }
++void dm_touch_history_scroll(int32_t axis,unsigned ms) { history_axis=axis; history_ms=ms; }
++void dm_history_scrub(unsigned position) { history_position=position; history_scrubs++; }
++void dm_story_touch_move(int mode) { story_move_mode=mode; }
++static int cloud_move_uses_right;
++int dm_story_cloud_move_uses_right(void) { return cloud_move_uses_right; }
++void dm_touch_zoom_step(int direction) { camera_zoom = direction > 0 ? DM_BTN_ZR : direction < 0 ? DM_BTN_ZL : 0; }
+ void dm_input_set(uint64_t b, int32_t lx, int32_t ly, int32_t rx, int32_t ry) {
+-    touch_buttons = b; (void)lx; (void)ly; (void)rx; (void)ry;
++    touch_buttons = b;
++    touch_sticks[0] = lx; touch_sticks[1] = ly; touch_sticks[2] = rx; touch_sticks[3] = ry;
+ }
+ void dm_touch_set(const dm_touch *points, int n) { (void)points; touches = n; }
+ static void (*dm_picture_rect)(float r[4]);
+-''' + pad + events + r'''
++''' + pad + touch_action + events + r'''
+ static void controls(int shown);
+ static void input_handoff(int test) {
+     width = layout ? 2400 : 1920; height = 1080;
+@@ -342,8 +381,352 @@ static void no_menu_button(void) {
+     assert(!dm_overlay_hidden(layout, menu) && !dm_overlay_off(layout, menu));
+     atomic_store(&g_set_overlay, 0); controls(0);   // the default again: the menu button answers
+ }
++static void picture_coordinates(void) {
++    const float rect[] = {304.f/3168, 0, 2560.f/3168, 1};
++    int x, y;
++    assert(!screen_game_point(303,720,3168,1440,rect,&x,&y));
++    assert(!screen_game_point(2864,720,3168,1440,rect,&x,&y));
++    assert(!screen_game_point(1584,1440,3168,1440,rect,&x,&y));
++    assert(!screen_game_point(1584,720,0,1440,rect,&x,&y));
++    assert(screen_game_point(1584,720,3168,1440,rect,&x,&y));
++    assert(x == 960 && y == 540);
++    assert(screen_game_point(2863,1439,3168,1440,rect,&x,&y));
++    assert(x == 1919 && y == 1079);
++}
++static void verified_menu_targets(void) {
++    screen_menu_pending pending = {0};
++    const uint64_t start = 1000000000, checked = start + 180000000;
++    assert(screen_main_row(960, 875) == 0 && screen_main_row(960, 930) == 1);
++    assert(screen_main_row(960, 500) == -1 && screen_main_row(100, 930) == -1);
++    assert(screen_load_row(300, 425) == 0 && screen_load_row(300, 755) == 2);
++    assert(screen_load_row(300, 540) == -1 && screen_load_row(960, 425) == -1);
++    assert(screen_menu_action(&pending, SCREEN_MENU_MAIN, -1, 1, start, 0) == SCREEN_MENU_NO_ACTION);
++    assert(screen_menu_action(&pending, SCREEN_MENU_MAIN, 0, -1, start, 0) == SCREEN_MENU_NO_ACTION);
++    assert(screen_menu_action(&pending, SCREEN_MENU_MAIN, 0, 1, start, 0) == SCREEN_MENU_DOWN);
++    assert(screen_menu_action(&pending, SCREEN_MENU_MAIN, 0, -1, checked, 1) == SCREEN_MENU_NO_ACTION);
++    assert(screen_menu_action(&pending, SCREEN_MENU_MAIN, 1, -1, checked + 70000000, 1) == SCREEN_MENU_CONFIRM);
++    assert(pending.scene == SCREEN_MENU_NONE);
++    assert(screen_menu_action(&pending, SCREEN_MENU_MAIN, 1, 0, start, 0) == SCREEN_MENU_UP);
++    assert(screen_menu_action(&pending, SCREEN_MENU_LOAD, 0, -1, checked, 1) == SCREEN_MENU_NO_ACTION);
++    assert(pending.scene == SCREEN_MENU_NONE);
++    assert(screen_menu_action(&pending, SCREEN_MENU_LOAD, 0, 2, start, 0) == SCREEN_MENU_DOWN);
++    assert(screen_menu_action(&pending, SCREEN_MENU_LOAD, 1, -1, checked, 1) == SCREEN_MENU_DOWN);
++    assert(screen_menu_action(&pending, SCREEN_MENU_LOAD, 2, -1, checked + 180000000, 1) == SCREEN_MENU_CONFIRM);
++    assert(screen_menu_action(&pending, SCREEN_MENU_LOAD, 1, 0, start, 0) == SCREEN_MENU_UP);
++    assert(screen_menu_action(&pending, SCREEN_MENU_LOAD, 0, -1, start + 500000000, 1) == SCREEN_MENU_NO_ACTION);
++}
++static void dedicated_back_touch(void) {
++    width = 3168; height = 1440;
++    g_set_overlay = 0;
++    g_menu_btn = 0;
++    tutorial_touch = 1;
++    float rect[4];
++    screen_back_rect(width, height, rect);
++    AInputEvent tap = {.source = AINPUT_SOURCE_TOUCHSCREEN, .type = AINPUT_EVENT_TYPE_MOTION,
++                       .action = AMOTION_EVENT_ACTION_DOWN, .x = (rect[0] + rect[2]) / 2, .y = (rect[1] + rect[3]) / 2};
++    assert(handle_event(&tap) == 1 && touches == 0);
++    tap.action = AMOTION_EVENT_ACTION_UP;
++    assert(handle_event(&tap) == 1 && (uint32_t)screen_tap_mailbox == SCREEN_TAP_BACK);
++    screen_tap_mailbox = 0;
++    tap.action = AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&tap) == 1);
++    tap.action = AMOTION_EVENT_ACTION_CANCEL;
++    assert(handle_event(&tap) == 1 && screen_tap_mailbox == 0);
++    tap.x = 2980; tap.y = 1130;  // former confirmation control
++    tap.action = AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&tap) == 1);
++    tap.action = AMOTION_EVENT_ACTION_UP;
++    assert(handle_event(&tap) == 1 && (uint32_t)screen_tap_mailbox != SCREEN_TAP_BACK);
++}
++static void new_game_dialog_buttons(void) {
++    assert(!screen_button_at(3024,1055,3168,1440));
++    assert(screen_button_at(3024,1260,3168,1440) == SCREEN_TAP_BACK);
++    assert(screen_new_game_action(760,615) == -1);
++    assert(screen_new_game_action(1160,615) == 1);
++    assert(screen_new_game_action(960,615) == 0);
++    assert(screen_new_game_action(1160,571) == 0);
++    assert(screen_new_game_action(1160,658) == 0);
++    assert(screen_new_game_action(1330,615) == 0);
++    unsigned chapter=DM_CHAPTER_CHARACTER|DM_CHAPTER_MENU;
++    assert(screen_chapter_action(960,550,chapter)==DM_CHAPTER_CHARACTER);
++    assert(screen_chapter_action(1750,60,chapter)==DM_CHAPTER_MENU);
++    assert(screen_chapter_action(1750,60,DM_CHAPTER_CHARACTER)==0);
++    assert(screen_chapter_action(1600,60,chapter)==0);
++    assert(screen_chapter_action(700,550,chapter)==0);
++}
++static void full_controller_toggle(void) {
++    atomic_store(&tutorial_touch,1);
++    atomic_store(&g_set_overlay,0);
++    atomic_store(&g_menu,0);
++    const float w=3168,h=1440;
++    float r[4];
++    screen_pad_rect(w,h,r);
++    assert(screen_pad_contains((r[0]+r[2])/2,(r[1]+r[3])/2,w,h));
++    assert(!screen_pad_contains(r[2],r[1],w,h));
++    assert(!screen_pad_contains(r[0],r[3],w,h));
++}
++static void two_finger_camera_controls(void) {
++    width=3168; height=1440; tutorial_touch=1; g_menu_btn=0;
++    AInputEvent e={.source=AINPUT_SOURCE_TOUCHSCREEN,.type=AINPUT_EVENT_TYPE_MOTION,
++                   .x=1300,.y=700,.x1=1600,.y1=700};
++    const int second=AMOTION_EVENT_ACTION_POINTER_DOWN | (1<<AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT);
++    const int lift=AMOTION_EVENT_ACTION_POINTER_UP | (1<<AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT);
++
++    for (int direction=0;direction<4;direction++) {
++        battle_camera=1;
++        e.x=1300; e.y=700; e.x1=1600; e.y1=700;
++        e.pointer_count=1; e.action=AMOTION_EVENT_ACTION_DOWN;
++        assert(handle_event(&e)==1);
++        e.pointer_count=2; e.action=second;
++        assert(handle_event(&e)==1 && touches==0);
++        e.action=AMOTION_EVENT_ACTION_MOVE;
++        float dx=direction==0?100:direction==1?-100:0;
++        float dy=direction==2?-100:direction==3?100:0;
++        e.x+=dx; e.x1+=dx; e.y+=dy; e.y1+=dy;
++        assert(handle_event(&e)==1 && camera_zoom==0 && touches==0);
++        assert(touch_sticks[0]==0 && touch_sticks[1]==0);
++        if (dx) assert(touch_sticks[2]*dx>0 && touch_sticks[3]==0);
++        if (dy) assert(touch_sticks[3]*dy<0 && touch_sticks[2]==0);
++        e.action=lift;
++        assert(handle_event(&e)==1 && touch_sticks[2]==0 && touch_sticks[3]==0 && touches==0);
++        e.pointer_count=1; e.action=AMOTION_EVENT_ACTION_UP;
++        assert(handle_event(&e)==1 && touches==0 && screen_tap_mailbox==0);
++    }
++
++    e.x=1300; e.y=700; e.x1=1600; e.y1=700;
++    e.action=AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&e)==1);
++    e.pointer_count=2; e.action=second;
++    assert(handle_event(&e)==1);
++    e.action=AMOTION_EVENT_ACTION_MOVE; e.x-=60; e.x1+=60;
++    assert(handle_event(&e)==1 && camera_zoom==DM_BTN_ZR);
++    assert(touch_sticks[2]==0 && touch_sticks[3]==0);
++    camera_zoom=0;
++    assert(handle_event(&e)==1 && camera_zoom==0);
++    e.x+=30; e.x1-=30;
++    assert(handle_event(&e)==1 && camera_zoom==DM_BTN_ZL);
++    e.action=AMOTION_EVENT_ACTION_CANCEL;
++    assert(handle_event(&e)==1 && camera_zoom==0 && touches==0);
++
++    // The same input outside battle keeps the original touchscreen path.
++    battle_camera=0; e.pointer_count=1; e.action=AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&e)==1 && touches==1);
++    e.pointer_count=2; e.action=second;
++    assert(handle_event(&e)==1 && touches==2);
++    e.action=AMOTION_EVENT_ACTION_MOVE; e.x-=100; e.x1+=100;
++    assert(handle_event(&e)==1 && camera_zoom==0 && touch_sticks[2]==0 && touch_sticks[3]==0);
++}
++static void side_shortcuts(void) {
++    width=3168; height=1440; tutorial_touch=1; g_menu_btn=0; shortcut_mode=DM_SHORTCUT_BATTLE;
++    AInputEvent e={.source=AINPUT_SOURCE_TOUCHSCREEN,.type=AINPUT_EVENT_TYPE_MOTION};
++    const uint32_t expected[]={0,DM_BTN_LEFT,0,DM_BTN_MINUS,
++                              0,DM_BTN_RIGHT,DM_BTN_X,DM_BTN_PLUS};
++    float hold_button[4], third[4];
++    screen_shortcut_rect(1,width,height,hold_button);
++    screen_shortcut_rect(2,width,height,third);
++    assert(third[1] > height*.578f-1);
++    assert(!screen_shortcut_at(100,height*.49f,width,height,shortcut_mode));
++    assert(!screen_shortcut_at(width-100,height*.49f,width,height,shortcut_mode));
++    for (int i=0;i<SCREEN_SHORTCUT_COUNT;i++) {
++        float r[4];
++        screen_shortcut_rect(i,width,height,r);
++        e.x=(r[0]+r[2])*.5f; e.y=(r[1]+r[3])*.5f;
++        assert(screen_shortcut_at(e.x,e.y,width,height,shortcut_mode)==expected[i]);
++        if (!expected[i] || expected[i]==DM_BTN_PLUS) continue;
++        e.action=AMOTION_EVENT_ACTION_DOWN;
++        assert(handle_event(&e)==1 && touch_buttons==expected[i] && touches==0);
++        e.action=AMOTION_EVENT_ACTION_MOVE;
++        assert(handle_event(&e)==1 && touch_buttons==expected[i] && touches==0);
++        e.action=AMOTION_EVENT_ACTION_UP;
++        assert(handle_event(&e)==1 && touch_buttons==0 && screen_tap_mailbox==0);
++    }
++
++    // A held side shortcut leaves the other finger available to the game.
++    e.x=(hold_button[0]+hold_button[2])*.5f; e.y=(hold_button[1]+hold_button[3])*.5f;
++    e.action=AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&e)==1 && touch_buttons==DM_BTN_LEFT);
++    e.x1=1300; e.y1=700; e.pointer_count=2;
++    e.action=AMOTION_EVENT_ACTION_POINTER_DOWN | (1<<AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT);
++    assert(handle_event(&e)==1 && touches==1 && touch_buttons==DM_BTN_LEFT);
++    e.x1=1400; e.action=AMOTION_EVENT_ACTION_MOVE;
++    assert(handle_event(&e)==1 && touches==1 && touch_buttons==DM_BTN_LEFT && touch_sticks[0]>0);
++    e.action=AMOTION_EVENT_ACTION_CANCEL;
++    assert(handle_event(&e)==1 && touches==0 && touch_buttons==0 && touch_sticks[0]==0);
++
++    assert(strcmp(screen_shortcut_label(6,DM_SHORTCUT_STORY),"思考云图")==0);
++    assert(strcmp(screen_shortcut_label(6,DM_SHORTCUT_BATTLE),"超维度")==0);
++    assert(screen_shortcut_label(6,DM_SHORTCUT_DEFAULT)==NULL);
++    assert(screen_shortcut_at(e.x,e.y,width,height,DM_SHORTCUT_DEFAULT)==0);
++    target_anchors=((uint64_t)864<<32)|((uint64_t)1060<<16)|414;
++    assert(screen_target_at(target_anchors,925,414)==0);
++    e.pointer_count=1;
++    for (int next=0;next<2;next++) {
++        screen_buttons=0;
++        e.x=width*(next?1100:820)/1920.f; e.y=height*414/1080.f;
++        e.action=AMOTION_EVENT_ACTION_DOWN;
++        assert(handle_event(&e)==1 && touches==0 && !screen_buttons);
++        e.action=AMOTION_EVENT_ACTION_UP;
++        assert(handle_event(&e)==1 && screen_buttons==(next?DM_BTN_R:DM_BTN_L) && !screen_tap_mailbox);
++    }
++    target_anchors=0;
++    e.x=(hold_button[0]+hold_button[2])*.5f; e.y=(hold_button[1]+hold_button[3])*.5f;
++    shortcut_mode=-1;
++    e.pointer_count=1; e.action=AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&e)==1 && touch_buttons==0);
++    e.action=AMOTION_EVENT_ACTION_CANCEL;
++    assert(handle_event(&e)==1 && screen_tap_mailbox==0);
++}
++static void history_and_system_menu(void) {
++    width=3168; height=1440; tutorial_touch=1; g_menu_btn=0;
++    shortcut_mode=DM_SHORTCUT_BATTLE;
++    float rect[4];
++    screen_shortcut_rect(7,width,height,rect);
++    AInputEvent e={.source=AINPUT_SOURCE_TOUCHSCREEN,.type=AINPUT_EVENT_TYPE_MOTION,
++                   .x=(rect[0]+rect[2])*.5f,.y=(rect[1]+rect[3])*.5f};
++    assert(!screen_shortcut_at(e.x,e.y,width,height,DM_SHORTCUT_DEFAULT));
++    e.action=AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&e)==1 && !touch_buttons && !menu_opens);
++    e.action=AMOTION_EVENT_ACTION_UP;
++    assert(handle_event(&e)==1 && !touch_buttons && menu_opens==0 && screen_buttons==DM_BTN_PLUS);
++
++    history_visible=1;
++    e.x=1500; e.y=700; e.action=AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&e)==1 && touches==0 && history_axis==0 && history_ms==0);
++    e.action=AMOTION_EVENT_ACTION_MOVE; e.y=850;
++    assert(handle_event(&e)==1 && touches==0 && !touch_sticks[0]);
++    e.action=AMOTION_EVENT_ACTION_CANCEL;
++    assert(handle_event(&e)==1 && history_axis==0 && history_ms==0);
++
++    e.action=AMOTION_EVENT_ACTION_DOWN; e.x=330; e.y=310;
++    assert(handle_event(&e)==1 && history_scrubs==1 && history_position==0);
++    e.action=AMOTION_EVENT_ACTION_MOVE; e.x=1500; e.y=720;
++    assert(handle_event(&e)==1 && history_scrubs==2 && history_position==499 && history_axis==0);
++    e.action=AMOTION_EVENT_ACTION_UP; e.y=1200;
++    assert(handle_event(&e)==1 && history_scrubs==3 && history_position==1000);
++    assert(dm_take_screen_tap()==0 && touches==0 && screen_buttons==DM_BTN_PLUS);
++
++    screen_history_drag trace;
++    screen_history_speed(&trace,1,500,1000,0);
++    float slow=screen_history_speed(&trace,0,540,1000,100000000);
++    screen_history_speed(&trace,1,500,1000,0);
++    float fast=screen_history_speed(&trace,0,540,1000,25000000);
++    assert(slow>0 && fast>slow*3);
++}
++static void story_walk_and_run(void) {
++    width=3168; height=1440; tutorial_touch=1; g_menu_btn=0;
++    shortcut_mode=DM_SHORTCUT_STORY;
++    atomic_store(&g_set_overlay,0);
++    AInputEvent e={.source=AINPUT_SOURCE_TOUCHSCREEN,.type=AINPUT_EVENT_TYPE_MOTION,
++                   .action=AMOTION_EVENT_ACTION_DOWN,.x=1500,.y=700};
++    assert(handle_event(&e)==1 && story_move_mode==DM_STORY_MOVE_DEFAULT);
++    e.action=AMOTION_EVENT_ACTION_MOVE; e.x=1630;
++    assert(handle_event(&e)==1 && story_move_mode==DM_STORY_MOVE_WALK && touch_sticks[0]>0 && !touch_buttons);
++    e.x=1800;
++    assert(handle_event(&e)==1 && story_move_mode==DM_STORY_MOVE_RUN && !touch_buttons);
++    e.x=1520; e.y=1000;
++    assert(handle_event(&e)==1 && story_move_mode==DM_STORY_MOVE_WALK);
++    cloud_move_uses_right=1;
++    e.x=1800; e.y=700;
++    assert(handle_event(&e)==1 && story_move_mode==DM_STORY_MOVE_RUN &&
++           !touch_sticks[0] && touch_sticks[2]>0 && !touch_buttons);
++    e.action=AMOTION_EVENT_ACTION_UP;
++    assert(handle_event(&e)==1 && story_move_mode==DM_STORY_MOVE_DEFAULT &&
++           !touch_sticks[0] && !touch_sticks[2] && !touch_buttons);
++
++    shortcut_mode=DM_SHORTCUT_BATTLE;
++    e.action=AMOTION_EVENT_ACTION_DOWN; e.x=1500; e.y=700;
++    assert(handle_event(&e)==1);
++    e.action=AMOTION_EVENT_ACTION_MOVE; e.x=1800;
++    assert(handle_event(&e)==1 && story_move_mode==DM_STORY_MOVE_DEFAULT && touch_sticks[0]>0);
++}
++static void story_chart_pinch(void) {
++    width=3168; height=1440; tutorial_touch=1; g_menu_btn=0;
++    shortcut_mode=DM_SHORTCUT_STORY; chart_active=1;
++    AInputEvent e={.source=AINPUT_SOURCE_TOUCHSCREEN,.type=AINPUT_EVENT_TYPE_MOTION,
++                  .x=1300,.y=700,.x1=1600,.y1=700};
++    e.action=AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&e)==1);
++    e.pointer_count=2;
++    e.action=AMOTION_EVENT_ACTION_POINTER_DOWN | (1<<AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT);
++    assert(handle_event(&e)==1 && !touches && !chart_movements);
++    e.action=AMOTION_EVENT_ACTION_MOVE; e.x-=60; e.x1+=60;
++    assert(handle_event(&e)==1 && chart_zoom>0 && chart_movements==1 && !camera_zoom);
++    e.x+=80; e.x1+=80;
++    assert(handle_event(&e)==1 && chart_movements==1 && !touch_sticks[2] && !touch_sticks[3]);
++    e.x+=90; e.x1-=90;
++    assert(handle_event(&e)==1 && chart_zoom<0 && chart_movements==2);
++    chart_active=0;
++    e.x-=60; e.x1+=60;
++    assert(handle_event(&e)==1 && chart_movements==2 && !touches);
++    e.action=AMOTION_EVENT_ACTION_POINTER_UP | (1<<AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT);
++    assert(handle_event(&e)==1);
++    e.pointer_count=1; e.action=AMOTION_EVENT_ACTION_UP;
++    assert(handle_event(&e)==1 && !screen_tap_mailbox && !touches && !touch_buttons);
++}
++static void dialogue_auto_shortcut(void) {
++    width=3168; height=1440; tutorial_touch=1; g_menu_btn=0;
++    shortcut_mode=DM_SHORTCUT_STORY;
++    float rect[4];
++    screen_shortcut_rect(SCREEN_AUTO_SLOT,width,height,rect);
++    AInputEvent e={.source=AINPUT_SOURCE_TOUCHSCREEN,.type=AINPUT_EVENT_TYPE_MOTION,
++                  .x=(rect[0]+rect[2])*.5f,.y=(rect[1]+rect[3])*.5f};
++    e.action=AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&e)==1 && !touch_buttons && !screen_buttons);
++    e.action=AMOTION_EVENT_ACTION_UP;
++    assert(handle_event(&e)==1 && !screen_buttons);
++    dm_take_screen_tap();
++    dialogue_auto_visible=1;
++    e.action=AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&e)==1 && !touches && !screen_buttons);
++    e.action=AMOTION_EVENT_ACTION_UP;
++    assert(handle_event(&e)==1 && dialogue_auto_toggles==1 && !screen_buttons && !screen_tap_mailbox);
++    screen_buttons=0;
++    e.action=AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&e)==1 && !touches);
++    dialogue_auto_visible=0;
++    e.action=AMOTION_EVENT_ACTION_UP;
++    assert(handle_event(&e)==1 && !screen_buttons && !screen_tap_mailbox);
++}
++static void battle_pause_shortcut(void) {
++    width=3168; height=1440; tutorial_touch=1; g_menu_btn=0;
++    shortcut_mode=DM_SHORTCUT_BATTLE;
++    float rect[4];
++    screen_shortcut_rect(SCREEN_BATTLE_PAUSE_SLOT,width,height,rect);
++    AInputEvent e={.source=AINPUT_SOURCE_TOUCHSCREEN,.type=AINPUT_EVENT_TYPE_MOTION,
++                  .x=(rect[0]+rect[2])*.5f,.y=(rect[1]+rect[3])*.5f};
++    battle_pause_visible=DM_BATTLE_CAN_PAUSE;
++    e.action=AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&e)==1 && !touches && !touch_buttons && !screen_buttons);
++    e.action=AMOTION_EVENT_ACTION_UP;
++    assert(handle_event(&e)==1 && battle_pause_requests==1 &&
++           last_battle_pause_mode==DM_BATTLE_CAN_PAUSE && !screen_buttons && !screen_tap_mailbox);
++
++    e.action=AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&e)==1 && !touches);
++    battle_pause_visible=DM_BATTLE_CAN_RESUME;
++    e.action=AMOTION_EVENT_ACTION_UP;
++    assert(handle_event(&e)==1 && battle_pause_requests==1 && !screen_buttons && !screen_tap_mailbox);
++
++    e.action=AMOTION_EVENT_ACTION_DOWN;
++    assert(handle_event(&e)==1 && !touches);
++    e.action=AMOTION_EVENT_ACTION_UP;
++    assert(handle_event(&e)==1 && battle_pause_requests==2 &&
++           last_battle_pause_mode==DM_BATTLE_CAN_RESUME && !screen_buttons && !screen_tap_mailbox);
++}
+ int main(int argc, char **argv) {
+     assert(argc == 2); int test = atoi(argv[1]);
++    if (test == 22) { battle_pause_shortcut(); return 0; }
++    if (test == 21) { dialogue_auto_shortcut(); return 0; }
++    if (test == 20) { story_chart_pinch(); return 0; }
++    if (test == 19) { story_walk_and_run(); return 0; }
++    if (test == 18) { history_and_system_menu(); return 0; }
++    if (test == 17) { side_shortcuts(); return 0; }
++    if (test == 16) { two_finger_camera_controls(); return 0; }
++    if (test == 15) { full_controller_toggle(); return 0; }
++    if (test == 14) { new_game_dialog_buttons(); return 0; }
++    if (test == 13) { dedicated_back_touch(); return 0; }
++    if (test == 12) { verified_menu_targets(); return 0; }
++    if (test == 11) { picture_coordinates(); return 0; }
+     if (test == 10) { players(); return 0; }
+     if (test == 9) { for (layout = 0; layout < 2; layout++) no_menu_button(); return 0; }
+     if (test == 8) { for (layout = 0; layout < 2; layout++) hidden_controls(); return 0; }
+@@ -387,6 +770,21 @@ int main(int argc, char **argv) {
+         if result.returncode:
+             raise AssertionError(result.stdout + result.stderr)
+ 
++    def test_history_drag_and_game_system_menu(self):
++        self.run_case(18)
++
++    def test_auto_play_requires_an_active_visible_dialogue_control(self):
++        self.run_case(21)
++
++    def test_battle_pause_only_dispatches_the_phase_captured_on_press(self):
++        self.run_case(22)
++
++    def test_story_chart_pinch_tracks_spread_without_a_button_or_tap(self):
++        self.run_case(20)
++
++    def test_story_run_uses_drag_distance_without_sending_cancel(self):
++        self.run_case(19)
++
+     def run_case(self, case):
+         result = subprocess.run([str(self.exe), str(case)], capture_output=True, text=True, timeout=10)
+         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+@@ -418,6 +816,27 @@ int main(int argc, char **argv) {
+     def test_idle_controller_motion_leaves_touch_controls_usable(self):
+         self.run_case(7)
+ 
++    def test_compact_shortcuts_and_held_y_with_movement(self):
++        self.run_case(17)
++
++    def test_battle_pinch_and_two_finger_stick_dispatch(self):
++        self.run_case(16)
++
++    def test_full_controller_switch_bounds(self):
++        self.run_case(15)
++
++    def test_new_game_dialog_button_bounds(self):
++        self.run_case(14)
++
++    def test_menus_prove_target_before_confirming(self):
++        self.run_case(12)
++
++    def test_back_touch_is_consumed_without_another_virtual_button(self):
++        self.run_case(13)
++
++    def test_letterboxed_touch_coordinates(self):
++        self.run_case(11)
++
+     def test_each_controller_is_a_player_of_its_own(self):
+         self.run_case(10)
+ 
