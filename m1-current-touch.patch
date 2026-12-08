@@ -496,7 +496,7 @@ index 8edfc8c420aaa3b223696356c25be4272a99e854..e368d1e89475e2dac069a8d785f33545
  #ifdef DM_RELEASE
      unsetenv("DM_CTL");   // a release build takes no remote key presses (the control file is a development tool)
 diff --git a/nxnative/dm/android/gfx_vk_present.c b/nxnative/dm/android/gfx_vk_present.c
-index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829350a79d6 100644
+index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..502065b291bf25a6a0ffc2b5fb438789b05b7938 100644
 --- a/nxnative/dm/android/gfx_vk_present.c
 +++ b/nxnative/dm/android/gfx_vk_present.c
 @@ -1,3 +1,5 @@
@@ -505,7 +505,7 @@ index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829
  // Android port, Vulkan backend: presentation (see gfx_vk.h).
  // With a window (the app's ANativeWindow, dm_front_window): the game's swap chain texture is scaled into a Vulkan swapchain image (aspect kept, black borders) and
  // presented with FIFO (vsync) pacing. Headless (dmhost from adb shell): frames are counted, and DM_VK_SHOT=n1,n2,... writes those presented frames as PPM files to
-@@ -216,7 +218,26 @@ static void barrier(VkCommandBuffer cb, VkImage img, VkImageLayout from, VkImage
+@@ -216,7 +218,28 @@ static void barrier(VkCommandBuffer cb, VkImage img, VkImageLayout from, VkImage
  // counter's characters (OV_FPS_CHARS, gh rows: one cell each), from which the counter is put together on every present, so a changing number needs no upload.
  // With a theme in the APK (overlay_theme.c), the gamepad is its sprites instead: an atlas per layout in a texture of its own (g_tt), uploaded once, every
  // control drawn from it on each present; the procedural layer is then only the menu's panel, the dimming and the counter.
@@ -514,6 +514,8 @@ index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829
 +enum { SHORTCUT_W=76, SHORTCUT_H=22, SHORTCUT_COLUMNS=4,
 +       SHORTCUT_EXTRA_Y=DM_SHORTCUT_MODES*2*SHORTCUT_H,
 +       SHORTCUT_ATLAS_HEIGHT=SHORTCUT_EXTRA_Y+3*SHORTCUT_H };   // (black, white, accent: solid blocks, the dimming and the layout editor's frames)
++enum { TITLE_VERSION_TILE=11 };
++static const char title_version[]="v0.1";
 +enum { TOUCH_GUIDE_FIRST=5, TOUCH_GUIDE_COUNT=7, TOUCH_GUIDE_W=480, TOUCH_GUIDE_H=270 };
 +
 +static unsigned touch_guide_columns(unsigned width) {
@@ -533,7 +535,7 @@ index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829
  #define OV_FPS_CHARS "0123456789 FPS-CBATO"   // (the temperature rows: "SOC 52C", "BAT 38C")
  static struct { VkImage img; VkDeviceMemory mem; VkImageView view; VkSampler samp; VkDescriptorSetLayout dsl; VkPipelineLayout layout; VkDescriptorPool pool; VkDescriptorSet set;
                  VkPipeline pipe; VkFormat pfmt; uint32_t w, h, sh, pw, ph, gh, gs; VkBuffer up; VkDeviceMemory upm; uint8_t *px; int uploaded, panel, lay, cver; float sp[SP_N][4];
-@@ -548,7 +569,7 @@ static void ov_raster(uint8_t *px, uint32_t w, uint32_t h, uint32_t sh) {
+@@ -548,7 +571,7 @@ static void ov_raster(uint8_t *px, uint32_t w, uint32_t h, uint32_t sh) {
  typedef struct { float pos[4], uv[4], alpha; } ov_quad;
  static void ov_draw(VkCommandBuffer cb, const ov_quad *q) { vkCmdPushConstants(cb, g_ov.layout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof *q, q); vkCmdDraw(cb, 6, 1, 0, 0); }
  static void ov_rect(VkCommandBuffer cb, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, float alpha) {   // screen pixels, texels
@@ -542,7 +544,7 @@ index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829
      ov_quad q = {{x0 / W * 2 - 1, y0 / H * 2 - 1, x1 / W * 2 - 1, y1 / H * 2 - 1}, {u0 / tw, v0 / th, u1 / tw, v1 / th}, alpha}; ov_draw(cb, &q);
  }
  static void ov_sprite(VkCommandBuffer cb, int i, float sx, float sy, float r, float alpha) {   // sprite i centred on screen pixel (sx, sy), r screen pixels in half width
-@@ -572,10 +593,248 @@ static float ov_fps_cell(void) {   // a character cell's width in texels: the wi
+@@ -572,10 +595,253 @@ static float ov_fps_cell(void) {   // a character cell's width in texels: the wi
      if (!adv) for (const char *c = OV_FPS_CHARS; *c; c++) { char one[2] = {*c, 0}; int a = pf_width(dm_overlay_font(), one); if (a > adv) adv = a; }
      return (float)adv * g_ov.gs + 2;
  }
@@ -615,6 +617,11 @@ index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829
 +    ov_bake_shortcut(&cv,0,SHORTCUT_EXTRA_Y+2*SHORTCUT_H,"继续战斗");
 +    ov_bake_shortcut(&cv,SHORTCUT_W,SHORTCUT_EXTRA_Y+2*SHORTCUT_H,"轻点继续");
 +    ov_bake_shortcut(&cv,2*SHORTCUT_W,SHORTCUT_EXTRA_Y+2*SHORTCUT_H,"系统菜单");
++    const uint8_t shadow[]={0,0,0,220};
++    float vx=(TITLE_VERSION_TILE%SHORTCUT_COLUMNS)*SHORTCUT_W+3;
++    float vy=SHORTCUT_EXTRA_Y+(TITLE_VERSION_TILE/SHORTCUT_COLUMNS)*SHORTCUT_H+SHORTCUT_H*.5f;
++    cv_text(&cv,vx+1,vy+1,title_version,1,shadow);
++    cv_text(&cv,vx,vy,title_version,1,C_WHITE);
 +}
 +
 +static void ov_draw_extra(VkCommandBuffer cb,int i,float x0,float y0,float x1,float y1) {
@@ -791,7 +798,7 @@ index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829
  }
  __attribute__((weak)) void dm_android_temps(int *soc, int *bat) { (void)soc; (void)bat; }   // (front_android.c; absent in other builds)
  static void ov_fps(VkCommandBuffer cb, int64_t now) {   // one value a row: FPS, then the chip's and the battery's temperature where the device gives them
-@@ -771,8 +1030,8 @@ static int overlay_ready(VkCommandBuffer cb, uint32_t k, int menu) {   // k: thi
+@@ -771,8 +1037,8 @@ static int overlay_ready(VkCommandBuffer cb, uint32_t k, int menu) {   // k: thi
          if (g_ov.view) { vkDestroyImageView(V.dev, g_ov.view, NULL); vkDestroyImage(V.dev, g_ov.img, NULL); vkFreeMemory(V.dev, g_ov.mem, NULL); vkDestroyBuffer(V.dev, g_ov.up, NULL); vkFreeMemory(V.dev, g_ov.upm, NULL); }
          g_ov.lay = lay; uint32_t sh = ov_layout_sprites(w, h); float mr[4]; ov_menu_rect((float)g_sext.width, (float)g_sext.height, mr);
          g_ov.pw = (uint32_t)(mr[2] / 2) + 1; g_ov.ph = (uint32_t)(mr[3] / 2) + 1; if (g_ov.pw > w) g_ov.pw = w;
@@ -802,7 +809,7 @@ index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829
          VkImageCreateInfo ic = {VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, NULL, 0, VK_IMAGE_TYPE_2D, VK_FORMAT_R8G8B8A8_UNORM, {w, th, 1}, 1, 1, VK_SAMPLE_COUNT_1_BIT, VK_IMAGE_TILING_OPTIMAL,
              VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, VK_SHARING_MODE_EXCLUSIVE, 0, NULL, VK_IMAGE_LAYOUT_UNDEFINED};
          VKCHK(vkCreateImage(V.dev, &ic, NULL, &g_ov.img)); VkMemoryRequirements rq; vkGetImageMemoryRequirements(V.dev, g_ov.img, &rq);
-@@ -785,13 +1044,13 @@ static int overlay_ready(VkCommandBuffer cb, uint32_t k, int menu) {   // k: thi
+@@ -785,13 +1051,13 @@ static int overlay_ready(VkCommandBuffer cb, uint32_t k, int menu) {   // k: thi
          VkMemoryAllocateInfo bi = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, NULL, bq.size, vk_mem_type(bq.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, 0)};
          VKCHK(vkAllocateMemory(V.dev, &bi, NULL, &g_ov.upm)); VKCHK(vkBindBufferMemory(V.dev, g_ov.up, g_ov.upm, 0));
          void *px; VKCHK(vkMapMemory(V.dev, g_ov.upm, 0, VK_WHOLE_SIZE, 0, &px)); g_ov.px = px;
@@ -818,7 +825,7 @@ index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829
      if (g_ov.uploaded && menu >= 0 && menu != g_ov.panel) {   // only the panel, after the last copy out of the buffer has run
          VkFence f[8]; uint32_t n = 0; for (uint32_t i = 0; i < 8; i++) if (i != k) f[n++] = g_pfence[i];
          vkWaitForFences(V.dev, n, f, 1, 1000000000ull);
-@@ -856,6 +1115,171 @@ static uint64_t pace_desired(double period) {   // the frame's desired present t
+@@ -856,6 +1122,171 @@ static uint64_t pace_desired(double period) {   // the frame's desired present t
      g_pace_target = t;
      return t - g_refresh_ns / 2;
  }
@@ -990,7 +997,7 @@ index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829
  static void present_window(vkimg_t *im, const int crop[4], double period, uint64_t ticket) {   // period: the game's frame period (s); < 0 for a redraw (ticket 0)
      uint32_t k = g_pi++ % 8;
      vkWaitForFences(V.dev, 1, &g_pfence[k], 1, UINT64_MAX);
-@@ -864,6 +1288,13 @@ static void present_window(vkimg_t *im, const int crop[4], double period, uint64
+@@ -864,6 +1295,13 @@ static void present_window(vkimg_t *im, const int crop[4], double period, uint64
      uint32_t idx; VkResult r = vkAcquireNextImageKHR(V.dev, g_swap, UINT64_MAX, g_acq[k], VK_NULL_HANDLE, &idx);
      if (r == VK_ERROR_OUT_OF_DATE_KHR) { swap_destroy(); if (!swap_make()) return; r = vkAcquireNextImageKHR(V.dev, g_swap, UINT64_MAX, g_acq[k], VK_NULL_HANDLE, &idx); }
      if (r < 0) { VKRED_ONCE(90, "vkAcquireNextImageKHR: %d", r); return; }
@@ -1004,7 +1011,7 @@ index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829
      vkResetFences(V.dev, 1, &g_pfence[k]);
      int turned = g_pre != VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;   // composed into g_rot.img, then copied turned into the swapchain image
      VkImage tgt = turned ? g_rot.img : g_simg[idx]; VkImageView tview = turned ? g_rot.view : g_sview[idx];
-@@ -880,10 +1311,14 @@ static void present_window(vkimg_t *im, const int crop[4], double period, uint64
+@@ -880,10 +1318,14 @@ static void present_window(vkimg_t *im, const int crop[4], double period, uint64
      if (vk_window_bottom_up()) { b.srcOffsets[0].y = cy + ch; b.srcOffsets[1].y = cy; }   // lower-left origin: the window image is stored bottom-up (gfx_vk_exec.c)
      if (im->layout == VK_IMAGE_LAYOUT_UNDEFINED) { barrier(cb, im->img, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL); im->layout = VK_IMAGE_LAYOUT_GENERAL; }   // an imported frame buffer, first shown (gl_android.c)
      vkCmdBlitImage(cb, im->img, VK_IMAGE_LAYOUT_GENERAL, tgt, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &b, VK_FILTER_LINEAR);
@@ -1020,7 +1027,7 @@ index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829
          barrier(cb, tgt, lay, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL); lay = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
          VkRenderingAttachmentInfo ca = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO, NULL, tview, lay, 0, NULL, VK_IMAGE_LAYOUT_UNDEFINED, VK_ATTACHMENT_LOAD_OP_LOAD, VK_ATTACHMENT_STORE_OP_STORE};
          VkRenderingInfo ri = {VK_STRUCTURE_TYPE_RENDERING_INFO, NULL, 0, {{0, 0}, g_sext}, 1, 0, 1, &ca, NULL, NULL};
-@@ -896,6 +1331,40 @@ static void present_window(vkimg_t *im, const int crop[4], double period, uint64
+@@ -896,6 +1338,46 @@ static void present_window(vkimg_t *im, const int crop[4], double period, uint64
          VkViewport vp = {0, 0, (float)g_sext.width, (float)g_sext.height, 0, 1}; VkRect2D sc = {{0, 0}, g_sext};
          vkCmdSetViewport(cb, 0, 1, &vp); vkCmdSetScissor(cb, 0, 1, &sc);
          ov_render(cb, ovm, menu, fps);
@@ -1029,6 +1036,12 @@ index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829
 +            vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, g_ov.layout, 0, 1, &g_ov.set, 0, NULL);
 +            int full=dm_screen_pad_enabled();
 +            ov_pad_switch(cb,full);
++            if (shortcut_atlas_ready && dm_title_menu_focus()>=0) {
++                float height=g_sext.height*.031f;
++                float left=g_sext.height*.026f, bottom=g_sext.height*.96f;
++                ov_draw_extra(cb,TITLE_VERSION_TILE,left,bottom-height,
++                              left+height*SHORTCUT_W/SHORTCUT_H,bottom);
++            }
 +            if (full) atomic_store(&shortcut_mode_drawn,-1);
 +            else {
 +                if (shortcut_atlas_ready) {
@@ -1061,7 +1074,7 @@ index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829
          if (V.has_dynrender) vkCmdEndRendering(cb); else vkCmdEndRenderPass(cb);
      }
      if (turned) {
-@@ -937,6 +1406,308 @@ static void present_window(vkimg_t *im, const int crop[4], double period, uint64
+@@ -937,6 +1419,307 @@ static void present_window(vkimg_t *im, const int crop[4], double period, uint64
          if ((c.currentTransform & (VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR | VK_SURFACE_TRANSFORM_ROTATE_270_BIT_KHR)) != (VkSurfaceTransformFlagsKHR)g_pre) swap_destroy();
      }
  }
@@ -1242,7 +1255,6 @@ index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829
 +    int target=-1;
 +    int scene=SCREEN_MENU_NONE;
 +    const char *name="unmapped";
-+    extern int dm_title_menu_focus(void);
 +    int native_title_focus=dm_title_menu_focus();
 +    if (votes[3]>=12) {
 +        scene=SCREEN_MENU_LOAD;
@@ -1370,7 +1382,7 @@ index 3abaf44ea0309bc6080407ec9a91dd086d0dddf8..bffd2d6c8fab964a0cc07fee913ce829
  // headless frame shots
  static int shot_wanted(uint64_t n) {
      static uint64_t until; const char *k = getenv("DM_VK_SHOTS");   // a DM_CTL "env DM_VK_SHOTS=N" line: each of the next N presents (a transition caught frame by frame)
-@@ -1062,6 +1833,10 @@ uint64_t mtl_present(const tex_t *t, double period, const int crop[4]) {
+@@ -1062,6 +1845,10 @@ uint64_t mtl_present(const tex_t *t, double period, const int crop[4]) {
      if (!im) { no_img++; return present_enqueue(NULL, NULL, n, period); }
      if (im->layout != VK_IMAGE_LAYOUT_GENERAL) { undrawn++; return present_enqueue(NULL, NULL, n, period); }   // never drawn into: nothing to show yet
      shown++; atomic_fetch_add(&g_fps_frames, 1);
@@ -1770,10 +1782,10 @@ index 0000000000000000000000000000000000000000..09136665c9e3c78864381b46b680195f
 +    return 0;
 +}
 diff --git a/nxnative/dm/host/dm_input.h b/nxnative/dm/host/dm_input.h
-index a938f2ad2f4b4419451318a52afef38f1f4d154b..fba2ef8f6003c9243bc7f77cb6b55767e6e63e12 100644
+index a938f2ad2f4b4419451318a52afef38f1f4d154b..7c58a88f989a3ac945d940cec5785880c420e8e9 100644
 --- a/nxnative/dm/host/dm_input.h
 +++ b/nxnative/dm/host/dm_input.h
-@@ -10,8 +10,30 @@ enum {
+@@ -10,8 +10,31 @@ enum {
      DM_BTN_LEFT = 1u << 12, DM_BTN_UP = 1u << 13, DM_BTN_RIGHT = 1u << 14, DM_BTN_DOWN = 1u << 15,
  };
  #define DM_BTN_SHAKE (1ull << 63)   // not an NpadButton: the controller is shaken while set (its six-axis sensor, hle_hid.c); never reaches the game's buttons
@@ -1790,6 +1802,7 @@ index a938f2ad2f4b4419451318a52afef38f1f4d154b..fba2ef8f6003c9243bc7f77cb6b55767
 +int dm_battle_result_touch(void);
 +enum { DM_CHAPTER_CHARACTER=1, DM_CHAPTER_MENU=2 };
 +unsigned dm_chapter_selection_state(void);
++int dm_title_menu_focus(void);
 +void dm_chapter_request(unsigned action);
 +enum {
 +    DM_CHART_HELP=1, DM_CHART_JUMP=2,
@@ -1864,7 +1877,7 @@ index e8aae38e8ece97bacf156abc06fe71b52495b5a3..cf7ea111a47b4f53e2a57d353ff55587
          b |= atomic_load(&g_pad_btn[p]) | atomic_exchange(&g_pad_latch[p], 0);
          uint64_t v = atomic_load(&g_pad_axes[p]); for (int i = 0; i < 4; i++) a[i] = pick(a[i], ax(v, i));
 diff --git a/nxnative/dm/host/probe.c b/nxnative/dm/host/probe.c
-index 00ed91e46a08720868dcd2a4a6e2d5bf55536a4a..ee3b92006bd9a22a91830c60fcb89e52be526afe 100644
+index 00ed91e46a08720868dcd2a4a6e2d5bf55536a4a..4e150ee96f5b47069f79eccb47e367dd860e22bb 100644
 --- a/nxnative/dm/host/probe.c
 +++ b/nxnative/dm/host/probe.c
 @@ -1,6 +1,7 @@
@@ -1903,7 +1916,7 @@ index 00ed91e46a08720868dcd2a4a6e2d5bf55536a4a..ee3b92006bd9a22a91830c60fcb89e52
          if (g_probe[i].freg >= 0) {   // ?xN=value / ?[xN+offset]=value: pass through silently when it does not match
              uint64_t v = DM_UC_SS(uc)->__x[g_probe[i].freg]; vm_size_t g = 0;
              if (g_probe[i].foff >= 0 && vm_read_overwrite(mach_task_self(), v + g_probe[i].foff, 8, (vm_address_t)&v, &g)) v = ~g_probe[i].fval;
-@@ -170,6 +177,1277 @@ static void probe_add(module_t *m, uint64_t off, long dump, probe_fn fn) {
+@@ -170,6 +177,1323 @@ static void probe_add(module_t *m, uint64_t off, long dump, probe_fn fn) {
      g_nprobe++;
  }
  
@@ -1983,6 +1996,21 @@ index 00ed91e46a08720868dcd2a4a6e2d5bf55536a4a..ee3b92006bd9a22a91830c60fcb89e52
 +    uintptr_t begin=*(const uintptr_t *)(cloud+0x150),end=*(const uintptr_t *)(cloud+0x158);
 +    if (!begin || end<=begin || end-begin>64*sizeof(uintptr_t) || (end-begin)%sizeof(uintptr_t)) return;
 +    float x=(float)((tap>>16)&0xffff)-960.f,y=(float)(tap&0xffff)-540.f;
++    if (selected && story_cloud_use.cloud==cloud && story_cloud_use.word==selected &&
++        now-story_cloud_use.tick<120) {
++        const float *rect=(const float *)(selected+0xcc);
++        const float *label=(const float *)(cloud+0x2b0);
++        int has_thought=*(const uintptr_t *)(selected+0x2e0)!=0;
++        // The actor and thought labels share the caption below the selected word.
++        if (rect[2]>rect[0] && y>=label[1]-4.f && y<=label[1]+38.f &&
++            x>=label[0]-92.f && x<label[0]+(has_thought?82.f:65.f)) {
++            int use=x<label[0]-3.f || !has_thought;
++            dm_screen_button(use?DM_BTN_A:DM_BTN_X);
++            LOG("[cloud touch] %s word %d from caption",use?"used":"thought about",
++                *(const int *)(selected+0x1b8));
++            return;
++        }
++    }
 +    uintptr_t target=0;
 +    for (uintptr_t entry=begin;entry<end;entry+=sizeof(uintptr_t)) {
 +        uintptr_t word=*(const uintptr_t *)entry;
@@ -2100,20 +2128,50 @@ index 00ed91e46a08720868dcd2a4a6e2d5bf55536a4a..ee3b92006bd9a22a91830c60fcb89e52
 +    uintptr_t player=DM_UC_SS(uc)->__x[19];
 +    uintptr_t contact=*(const uintptr_t *)(player+0x11f0);
 +    uintptr_t link=*(const uintptr_t *)(player+0x11f8);
-+    if (!contact || !link || !*(const uintptr_t *)(player+0x1208)) return;
-+    uintptr_t actor=link-0x970; // The game populates this link from the selected actor.
-+    if (*(const uintptr_t *)(actor+0x978)!=contact) return;
-+    uintptr_t vt=*(const uintptr_t *)actor;
-+    if (vt<save_touch_main || vt>save_touch_main+0x10e0000) return;
-+    uintptr_t pass_fn=*(const uintptr_t *)(vt+0x170);
-+    if (pass_fn<save_touch_main || pass_fn>=save_touch_main+0x451138) return;
-+    const uint32_t *pass_code=(const uint32_t *)pass_fn;
-+    if ((pass_code[0]&0xffe0001f)!=0x52800000 || pass_code[1]!=0xd65f03c0) return;
-+    unsigned pass=(pass_code[0]>>5)&0xffff;
++    uintptr_t interaction=*(const uintptr_t *)(player+0x1208);
++    if (!contact || !link || !interaction) return;
 +    uint64_t now=now_ns()/1000000;
 +    atomic_store(&story_contact_tick,now);
 +    uint64_t tap=atomic_exchange(&story_contact_tap,0);
 +    if (!tap || (uint32_t)now-(uint32_t)(tap>>32)>=120) return;
++    if (*(const uintptr_t *)(link+8)!=contact) return;
++    // The stage-area constructor assigns this vtable to each region record.
++    uintptr_t area_vtable=*(const uintptr_t *)(save_touch_main+0x10e1600)+0x10;
++    int area=*(const uintptr_t *)link==area_vtable;
++    unsigned pass=0x54;
++    float area_position[3];
++    const float *position=area_position;
++    float scale=1.f,model_height=180.f;
++    if (area) {
++        // The stage-area selector stores its region directly in the focus link.
++        unsigned shape=*(const unsigned *)(link+0xcc);
++        if (shape>2 || !*(const uint8_t *)(link+0xb8)) return;
++        const float *region=(const float *)(link+0x98);
++        area_position[0]=shape==2?.5f*(region[0]+region[4]):region[0];
++        area_position[1]=*(const float *)(player+0xc);
++        area_position[2]=shape==2?.5f*(region[2]+region[6]):region[2];
++        if (!isfinite(area_position[0]) || !isfinite(area_position[2])) return;
++        model_height=120.f;
++    } else {
++        uintptr_t actor=link-0x970; // The actor's focus link is embedded here.
++        uintptr_t vt=*(const uintptr_t *)actor;
++        if (vt<save_touch_main || vt>save_touch_main+0x10e0000) return;
++        uintptr_t pass_fn=*(const uintptr_t *)(vt+0x170);
++        if (pass_fn<save_touch_main || pass_fn>=save_touch_main+0x451138) return;
++        const uint32_t *pass_code=(const uint32_t *)pass_fn;
++        if ((pass_code[0]&0xffe0001f)!=0x52800000 || pass_code[1]!=0xd65f03c0) return;
++        pass=(pass_code[0]>>5)&0xffff;
++        position=(const float *)(actor+8);
++        scale=*(const float *)(actor+0x1038);
++        if (!(scale>0.f && scale<16.f)) return;
++        // The caption uses the actor's model height and stage scale.
++        model_height=*(const float *)(actor+0x338);
++        if (model_height>=0)
++            model_height*=*(const float *)(actor+0x3c);
++        else
++            model_height=*(const float *)(actor+0xfe4);
++        if (!(model_height>=100.f && model_height<=250.f)) model_height=180.f;
++    }
 +    uintptr_t graphics=**(const uintptr_t *const *)(save_touch_main+0x10e37b8);
 +    uintptr_t passes=graphics?*(const uintptr_t *)(graphics+0x40):0;
 +    if (!passes) return;
@@ -2123,16 +2181,6 @@ index 00ed91e46a08720868dcd2a4a6e2d5bf55536a4a..ee3b92006bd9a22a91830c60fcb89e52
 +    if (!begin || end<=begin || (end-begin)/0xb90<=last) return;
 +    const float *scene=(const float *)(begin+pass*0xb90+0x100);
 +    const float *ui=(const float *)(begin+ui_pass*0xb90+0x140);
-+    const float *position=(const float *)(actor+8);
-+    float scale=*(const float *)(actor+0x1038);
-+    if (!(scale>0.f && scale<16.f)) return;
-+    // The caption uses the actor's model height and stage scale.
-+    float model_height=*(const float *)(actor+0x338);
-+    if (model_height>=0)
-+        model_height*=*(const float *)(actor+0x3c);
-+    else
-+        model_height=*(const float *)(actor+0xfe4);
-+    if (!(model_height>=100.f && model_height<=250.f)) model_height=180.f;
 +    float screen[2][2];
 +    for (int endpoint=0;endpoint<2;endpoint++) {
 +        float world_y=position[1]+endpoint*model_height*scale;
@@ -2148,11 +2196,11 @@ index 00ed91e46a08720868dcd2a4a6e2d5bf55536a4a..ee3b92006bd9a22a91830c60fcb89e52
 +    float height=fabsf(screen[1][1]-screen[0][1]);
 +    float half_width=fmaxf(55.f,height*.19f);
 +    float cx=960.f+(screen[1][0]+screen[0][0])*.5f;
-+    float top=540.f+fminf(screen[1][1],screen[0][1])-65.f;
++    float top=540.f+fminf(screen[1][1],screen[0][1])-(area?87.f:65.f);
 +    float bottom=540.f+fmaxf(screen[1][1],screen[0][1])+25.f;
 +    if (getenv("DM_STORY_TOUCH_DEBUG"))
-+        LOG("[story touch] candidate x %.0f width %.0f y %.0f..%.0f tap %.0f,%.0f",
-+            cx,2.f*half_width,top,bottom,x,y);
++        LOG("[story touch] %s candidate x %.0f width %.0f y %.0f..%.0f tap %.0f,%.0f",
++            area?"area":"actor",cx,2.f*half_width,top,bottom,x,y);
 +    if (!(fabsf(x-cx)<=half_width && y>=top && y<=bottom)) return;
 +    DM_UC_SS(uc)->__x[0]=1;
 +    DM_UC_SS(uc)->__pc=save_touch_main+site+4;
@@ -2461,7 +2509,7 @@ index 00ed91e46a08720868dcd2a4a6e2d5bf55536a4a..ee3b92006bd9a22a91830c60fcb89e52
 +    pause_list_touch(uc,list,parent,TOUCH_OPTION,save_touch_main+0x2704c4);
 +}
 +
-+static int select_dialog_row(uintptr_t dialog,int count,int x,int y) {
++static int select_dialog_row(uintptr_t dialog,int count,int x,int y,int floating) {
 +    int first=*(const int *)(dialog+0x21a4);
 +    int window=*(const int *)(dialog+0x21ac);
 +    if (first<0 || first>=count || window<1 || window>8) return -1;
@@ -2471,10 +2519,19 @@ index 00ed91e46a08720868dcd2a4a6e2d5bf55536a4a..ee3b92006bd9a22a91830c60fcb89e52
 +        const float *position=(const float *)(text+0xf00);
 +        float width=*(const float *)(text+0xec0)*position[4];
 +        if (!isfinite(width) || width<=0.f || width>1920.f) continue;
-+        // The original dialog centers its text in a 1920x1080 space.
 +        float center_x=960.f+position[0];
 +        float center_y=540.f+position[1];
-+        if (!(fabsf(x-center_x)<width*.5f+22.f && fabsf(y-center_y)<24.f))
++        float half_height=24.f;
++        if (floating) {
++            // TalkDialog draws from the top left and builds its native
++            // confirmation effect from these same text dimensions.
++            float height=*(const float *)(text+0xec4)*fabsf(position[5]);
++            if (!isfinite(height) || height<=0.f || height>1080.f) continue;
++            center_x+=width*.5f;
++            center_y+=height*.5f;
++            half_height=height*.5f+4.f;
++        }
++        if (!(fabsf(x-center_x)<width*.5f+22.f && fabsf(y-center_y)<half_height))
 +            continue;
 +        if (row>=0) return -1;
 +        row=i;
@@ -2485,19 +2542,21 @@ index 00ed91e46a08720868dcd2a4a6e2d5bf55536a4a..ee3b92006bd9a22a91830c60fcb89e52
 +static void dialog_touch_probe(ucontext_t *uc) {
 +    uintptr_t dialog=DM_UC_SS(uc)->__x[0];
 +    uintptr_t vtable=*(const uintptr_t *)dialog;
++    int floating=vtable==save_touch_main+0x10cb860;
 +    int kind;
 +    if (vtable==save_touch_main+0x10cba60) kind=TOUCH_YESNO;
-+    else if (vtable==save_touch_main+0x10cb660) kind=TOUCH_CHOICE;
++    else if (floating || vtable==save_touch_main+0x10cb660) kind=TOUCH_CHOICE;
 +    else return;
 +
-+    int count=*(const int *)(dialog+0x21c4);
++    if (floating && !*(const uint8_t *)(dialog+0x21d9)) return;
++    int count=*(const int *)(dialog+(floating?0x21a8:0x21c4));
 +    if (kind==TOUCH_YESNO ? count!=2 : count<1 || count>8) return;
 +    uint64_t event=take_system_touch(kind);
 +    if (!event) return;
 +
 +    int x=(event>>14)&0x3fff,y=event&0x3fff,choice=-1;
 +    if (kind==TOUCH_CHOICE) {
-+        choice=select_dialog_row(dialog,count,x,y);
++        choice=select_dialog_row(dialog,count,x,y,floating);
 +    } else if (y>=665 && y<800) {
 +        if (x>=650 && x<850) choice=0;
 +        else if (x>=1070 && x<1270) choice=1;
@@ -3181,7 +3240,7 @@ index 00ed91e46a08720868dcd2a4a6e2d5bf55536a4a..ee3b92006bd9a22a91830c60fcb89e52
  // DM_PROBE_WATCH=<address>[+<length>] (hex guest address, length 8 by default): who writes these bytes, without a debugger. Their host page is write-protected for good once it is writable,
  // and every store that faults on it is carried out by the fault handler through a writable alias of the page (STR / STUR / STP of general and SIMD registers in their immediate, pre- and
  // post-index forms, register-offset STR, DC ZVA), so a burst of stores to a busy page cannot slip past. A store reaching the watched bytes prints the thread, pc, lr, the store address,
-@@ -362,6 +1640,9 @@ static void watch_install(void) {
+@@ -362,6 +1686,9 @@ static void watch_install(void) {
  void probe_install(void) {
  #if !TARGET_OS_IPHONE
      crash_set_trap_hook(probe_hit);
